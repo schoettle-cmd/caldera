@@ -568,7 +568,13 @@ var TOOLS=Array.isArray(window.CALDERA_TOOLS)?window.CALDERA_TOOLS.filter(functi
   if(D.world)for(var a=0;a<3;a++)for(var b2=0;b2<3;b2++)if(a||b2)tiles[(best[0]+a)+','+(best[1]+b2)]={t:'wp'}})();
 // ---- buildings
 var maxC=1;D.districts.forEach(function(d){d.repos.forEach(function(r){maxC=Math.max(maxC,r.commits)})});
-function bh(r){if(r.kind)return D.world?30:46;return D.world?14+Math.min(110,Math.round(20*Math.log2(1+r.commits/8))):16+Math.min(230,Math.round(34*Math.log2(1+r.commits/8)))}
+// daily upgrades (hub upgrades.ts): claimed floors raise a repo's tower 8 px each; trees and street lights stand beside it
+var UPG=(function(){var u=window.CALDERA_UPGRADES;return u&&typeof u==='object'?{floors:u.floors||{},trees:u.trees||{},lights:u.lights||{}}:null})();
+function upF(r){return UPG&&!D.world&&r&&!r.kind?Math.min(7,+UPG.floors[r.name]||0)*8:0}
+function upDeco(c,r,p){if(!UPG||D.world||!r||r.kind)return;var nt=Math.min(7,+UPG.trees[r.name]||0),nl=Math.min(7,+UPG.lights[r.name]||0);
+  for(var k=0;k<nt;k++)pine(c,p.x-TW*.36+(k%4)*5,p.y+TH*.22+Math.floor(k/4)*4+(k%2)*2,.55);
+  for(var k2=0;k2<nl;k2++)lamp(c,p.x+TW*.28+(k2%4)*5,p.y+TH*.24+Math.floor(k2/4)*4)}
+function bh(r){if(r.kind)return D.world?30:46;return upF(r)+(D.world?14+Math.min(110,Math.round(20*Math.log2(1+r.commits/8))):16+Math.min(230,Math.round(34*Math.log2(1+r.commits/8))))}
 var maxH=0,ranked=[];D.districts.forEach(function(d){d.repos.forEach(function(r){maxH=Math.max(maxH,bh(r));ranked.push(r)})});
 ranked.sort(function(a,b){return (b.week*20+b.commits)-(a.week*20+a.commits)});var topSet=ranked.slice(0,12);
 function dormant(r){return r.pushed&&now-Date.parse(r.pushed)>60*DAY&&!r.week}
@@ -1074,7 +1080,7 @@ function tronObjects(){SIGNS=[];CLAB=[];var c=c2;c.setTransform(1,0,0,1,0,0);c.c
       if(r.week>0&&!dm)cranes.push({x:p.x+4,y:top,seed:seed,col:col});
       var SLt=SFA.get(r);if(SLt&&(!BUILDING||buildF(t,i,j)>=1))SIGNS.push({c:c,x:p.x,base:base,top:top,list:SLt,d:t.d,tron:true,LOD:false,lift:r.week>0&&!dm?30:r===tallest?20:4});
       if(sel===r){var hw2=TW/2*.78,hh2=TH/2*.78;glowLine(c,[[p.x-hw2,base],[p.x,base+hh2],[p.x+hw2,base],[p.x+hw2,top],[p.x,top-TH/2*.46],[p.x-hw2,top]],'#FFFFFF',2/cam.z+.6,16,true)}
-      hits.push({r:r,d:t.d,x0:p.x-TW*.42,x1:p.x+TW*.42,y0:top-14,y1:p.y+TH*.45});
+      hits.push({r:r,d:t.d,x0:p.x-TW*.42,x1:p.x+TW*.42,y0:top-14,y1:p.y+TH*.45});upDeco(c,r,p);
       if(LBL()&&!r.locked&&!r.kind&&(cam.z>1.05||sel===r||(!WORLD&&topSet.indexOf(r)>=0))&&!(t.d&&sel!==r&&String(t.d.name).toLowerCase().replace(/[^a-z0-9]/g,'')===String(r.name).toLowerCase().replace(/[^a-z0-9]/g,'')))tags.push({x:p.x,y:top-(r===tallest?12:8),text:r.name.length>18?r.name.slice(0,17)+'\u2026':r.name,col:col,url:repoUrl(r),r:r})}}
   if(SHOPLBL){pill(c,SHOPLBL.x,SHOPLBL.y,SHOPLBL.text,SHOPLBL.bg,'#fff','700 11px IBM Plex Sans,Arial,sans-serif');hits.push({shop:1,x0:SHOPLBL.x-80,x1:SHOPLBL.x+80,y0:SHOPLBL.y-12,y1:SHOPLBL.y+8});SHOPLBL=null}
   if(WORLD){worldLabels(tags);drawSigns();return}   // storefront signs go over every building and label
@@ -1609,7 +1615,7 @@ function drawObjects(){SIGNS=[];CLAB=[];var LOD=WORLD&&cam.z<.5;LODN=LOD?0:cam.z
       if(SL&&bf>=1&&!gone)SIGNS.push({c:c,x:p.x,base:base,top:top,list:SL,d:t.d,tron:false,LOD:LOD,lift:r.week>0&&!dm?30:r===tallest?28:4});   // above the crane or the beacon
       if(sel===r){c.save();c.strokeStyle='#C4B5FF';c.lineWidth=2.4/cam.z;c.shadowColor='#8B6CF6';c.shadowBlur=12;var hw=TW/2*.78,hh=TH/2*.78;c.beginPath();c.moveTo(p.x-hw,base);c.lineTo(p.x,base+hh);c.lineTo(p.x+hw,base);c.lineTo(p.x+hw,top+ (base-top>0?0:0));c.lineTo(p.x,top-TH/2*.46);c.lineTo(p.x-hw,top);c.closePath();c.stroke();c.restore()}
       if(UCT)c.globalAlpha=1;
-      hits.push({r:r,d:t.d,x0:p.x-TW*.42,x1:p.x+TW*.42,y0:top-14,y1:p.y+TH*.45});
+      hits.push({r:r,d:t.d,x0:p.x-TW*.42,x1:p.x+TW*.42,y0:top-14,y1:p.y+TH*.45});upDeco(c,r,p);
       if(LBL()&&bf>=1&&!INTRO&&!UCT&&!r.locked&&!r.kind&&(cam.z>1.05||sel===r||(!WORLD&&topSet.indexOf(r)>=0))&&!(t.d&&sel!==r&&String(t.d.name).toLowerCase().replace(/[^a-z0-9]/g,'')===String(r.name).toLowerCase().replace(/[^a-z0-9]/g,'')))tags.push({x:p.x,y:top-(r===tallest?32:8),text:r.name.length>18?r.name.slice(0,17)+'…':r.name,url:repoUrl(r),r:r})}}
   if(window.CALDERA_PERF)window.CALDERA_LAST={plots:nObj,lod:LODN,sprites:ATL.size,atlasMB:+(ATLB/1048576).toFixed(1),hit:ATLN.hit,made:ATLN.made,direct:ATLN.direct,why:JSON.stringify(ATLN)};
   ucDraw(c);drawDust(c);
@@ -1804,6 +1810,21 @@ if(bsnd){sndLabel();bsnd.onclick=function(){sound=!sound;try{localStorage.setIte
 var bu=document.getElementById('t-under');if(bu)bu.onclick=function(){under=!under;bu.setAttribute('aria-pressed',String(under));bu.innerHTML=under?'&#x2B06;<span class="t-txt"> City</span>':'&#x2B07;<span class="t-txt"> Underground</span>';
   st.classList.toggle('c-dig',under);if(liveEl)liveEl.hidden=under;usel=null;card.hidden=true;underPanel();fit();draw()};
 if(U&&/[#&]underground\b/.test(location.hash))setTimeout(function(){bu&&bu.onclick()},50);
+// ---- #b=<repo> (Share my building: the link lands on that tower) and the daily-upgrade claim (the page posts
+// {caldera:'upgrades',add:[{kind,repo}]} to this window; the camera visits each and it lands, then {caldera:'upgrades-done'})
+function tileOf(name){for(var k in tiles){var t=tiles[k];if(t&&t.t==='b'&&t.r&&t.r.name===name){var a=k.split(',');return {i:+a[0],j:+a[1],t:t}}}return null}
+function focusRepo(name,ms,done){var b=tileOf(name);if(!b){if(done)done(null);return null}var q=iso(b.i,b.j),z=Math.max(cam.z,1.15),top=q.y-bh(b.t.r);flyTo(vw/2-q.x*z,vh*.55-(top+q.y)/2*z,z,reduce?1:ms,function(){if(done)done(b)});return b}
+function afterIntro(f){var ok=0;(function w(n){if(n<160&&(!vw||BUILDING||INTRO||++ok<3)){if(!vw||BUILDING||INTRO)ok=0;return void setTimeout(function(){w(n+1)},250)}f()})(0)}   // sized, intro over, and still so for 3 checks
+var hb0=location.hash.match(/[#&]b=([^&]{1,100})/);if(hb0&&!MINI&&!D.world){var hbn='';try{hbn=decodeURIComponent(hb0[1])}catch(e){}if(hbn)afterIntro(function(){focusRepo(hbn,900,function(b){if(b)show({r:b.t.r,d:b.t.d})})})}
+window.addEventListener('message',function(ev){var m=ev.data;if(ev.source!==window&&ev.source!==parent||!m||m.caldera!=='upgrades'||D.world)return;var list=(Array.isArray(m.items)?m.items:Array.isArray(m.add)?m.add:[]).slice(0,7);if(!list.length)return;
+  if(!UPG)UPG={floors:{},trees:{},lights:{}};var step=Math.max(0,Math.min(3000,+m.step||1200)),rd=reduce||m.reduce||!step,home={x:cam.x,y:cam.y,z:cam.z},i=0,stop=false;
+  function put(u){var map=u.kind==='floor'?UPG.floors:u.kind==='tree'?UPG.trees:u.kind==='light'?UPG.lights:null;if(map&&u.repo)map[u.repo]=(+map[u.repo]||0)+1}
+  function rest(){stop=true;while(i<list.length)put(list[i++]||{});draw()}
+  if(rd){rest();return}
+  var cv=document.querySelector('.c-stage canvas');if(cv)['pointerdown','wheel'].forEach(function(t){cv.addEventListener(t,function x(){cv.removeEventListener(t,x);if(!stop)rest()},{once:true})});
+  (function next(){if(stop)return;if(i>=list.length){stop=true;flyTo(home.x,home.y,home.z,600);try{window.postMessage({caldera:'upgrades-done'},'*')}catch(e){}return}var u=list[i++]||{};
+    focusRepo(String(u.repo||''),500);setTimeout(function(){if(stop)return;put(u);var b=tileOf(String(u.repo||''));if(b)try{pulse({x:b.i,y:b.j,k:1},'#8B6CF6',false)}catch(e){}draw()},Math.round(step*.6));setTimeout(next,step)})()});
+
 // full screen: the real Fullscreen API where the page is allowed it, otherwise the stage fills the window (Esc exits)
 var bf=document.getElementById('t-full');function fsLabel(){var on=!!document.fullscreenElement||st.classList.contains('c-full');bf.innerHTML=on?'&#x2715;<span class="t-txt"> Exit</span>':'&#x26F6;<span class="t-txt"> Full screen</span>';bf.setAttribute('aria-label',on?'Exit full screen':'Full screen')}
 function cssFull(on){st.classList.toggle('c-full',on);document.body.style.overflow=on?'hidden':'';setTimeout(function(){fit();draw()},30);fsLabel();if(!on&&THEA==='css'){THEA='';thStop()}}
