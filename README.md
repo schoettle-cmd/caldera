@@ -4,6 +4,12 @@ Your vault becomes a **living profile** that updates itself, and vaults can **be
 
 **Private by default.** Nothing leaves your vault unless you switch a section on, mark a note `caldera: public`, or share it with a named friend. Every publish can be previewed first.
 
+## Where your city lives
+
+When you publish, your page and your city live on the web at **caldera.social/@your-handle** (the city is at `caldera.social/@your-handle/city.html`), next to everyone else's on the world map. To get there: install the plugin, open its settings, pick a handle and publish. The settings tab shows your own link once you have one.
+
+Not on Caldera yet? **[Sign up on caldera.social](https://caldera.social/join?src=fe_cal_plugin_readme)** with GitHub, Google or email, then move the profile into your vault from the plugin (Settings > Import a sign-up).
+
 ## See your GitHub as a city (no install)
 
 Open **[caldera.social/gh/&lt;your-username&gt;](https://caldera.social/gh)**: your public repos become a living city in a few seconds. No sign-up needed to look.

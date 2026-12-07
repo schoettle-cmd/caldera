@@ -114,6 +114,12 @@ export class CalderaSettingTab extends PluginSettingTab {
     }
     containerEl.createEl("p", { text: "Your vault stays private. Only the sections you switch on below, notes you mark caldera: public, and counts are published. Use 'Preview profile' before publishing.", cls: "setting-item-description" });
     this.ihSection(containerEl, false);
+    {   // where the member's city lives, or where to sign up (engine action fe-cal-obsidian-plugin-readme-join, 12-07)
+      const hub = s.hubUrl.replace(/\/$/, ""), host = hub.replace(/^https?:\/\//, "");
+      const where = containerEl.createEl("p", { cls: "setting-item-description" });
+      if (s.handle) { where.appendText("Your city lives at "); where.createEl("a", { text: `${host}/@${s.handle}/city.html`, href: `${hub}/@${s.handle}/city.html?src=fe_cal_plugin_settings` }); where.appendText(", next to everyone else's on the world map."); }
+      else { where.appendText(`When you publish, your city lives at ${host}/@your-handle, on the world map. Not on Caldera yet? `); where.createEl("a", { text: "Sign up on " + host, href: `${hub}/join?src=fe_cal_plugin_settings` }); where.appendText(", then use Import a sign-up below."); }
+    }
 
     // Connections: the same lights as caldera.social/settings, so it's obvious what's connected and what isn't
     new Setting(containerEl).setName("Connections").setHeading();
