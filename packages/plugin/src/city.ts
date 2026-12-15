@@ -569,11 +569,13 @@ var TOOLS=Array.isArray(window.CALDERA_TOOLS)?window.CALDERA_TOOLS.filter(functi
 // ---- buildings
 var maxC=1;D.districts.forEach(function(d){d.repos.forEach(function(r){maxC=Math.max(maxC,r.commits)})});
 // daily upgrades (hub upgrades.ts): claimed floors raise a repo's tower 8 px each; trees and street lights stand beside it
-var UPG=(function(){var u=window.CALDERA_UPGRADES;return u&&typeof u==='object'?{floors:u.floors||{},trees:u.trees||{},lights:u.lights||{}}:null})();
+var UPG=(function(){var u=window.CALDERA_UPGRADES;return u&&typeof u==='object'?{floors:u.floors||{},trees:u.trees||{},lights:u.lights||{},buildings:u.buildings||{}}:null})();
 function upF(r){return UPG&&!D.world&&r&&!r.kind?Math.min(7,+UPG.floors[r.name]||0)*8:0}
 function upDeco(c,r,p){if(!UPG||D.world||!r||r.kind)return;var nt=Math.min(7,+UPG.trees[r.name]||0),nl=Math.min(7,+UPG.lights[r.name]||0);
   for(var k=0;k<nt;k++)pine(c,p.x-TW*.36+(k%4)*5,p.y+TH*.22+Math.floor(k/4)*4+(k%2)*2,.55);
-  for(var k2=0;k2<nl;k2++)lamp(c,p.x+TW*.28+(k2%4)*5,p.y+TH*.24+Math.floor(k2/4)*4)}
+  for(var k2=0;k2<nl;k2++)lamp(c,p.x+TW*.28+(k2%4)*5,p.y+TH*.24+Math.floor(k2/4)*4)
+  // gift buildings (hub agentdoor.ts): one small house in front of the tower per finished agent invite
+  for(var nb=Math.min(5,+UPG.buildings[r.name]||0),k3=0;k3<nb;k3++)houseAt(c,p.x+(k3-(nb-1)/2)*9,p.y+TH*.4,['#E0A458','#4FB89A','#7AA7FF'][k3%3],k3+1)}
 function bh(r){if(r.kind)return D.world?30:46;return upF(r)+(D.world?14+Math.min(110,Math.round(20*Math.log2(1+r.commits/8))):16+Math.min(230,Math.round(34*Math.log2(1+r.commits/8))))}
 var maxH=0,ranked=[];D.districts.forEach(function(d){d.repos.forEach(function(r){maxH=Math.max(maxH,bh(r));ranked.push(r)})});
 ranked.sort(function(a,b){return (b.week*20+b.commits)-(a.week*20+a.commits)});var topSet=ranked.slice(0,12);
@@ -1817,8 +1819,8 @@ function focusRepo(name,ms,done){var b=tileOf(name);if(!b){if(done)done(null);re
 function afterIntro(f){var ok=0;(function w(n){if(n<160&&(!vw||BUILDING||INTRO||++ok<3)){if(!vw||BUILDING||INTRO)ok=0;return void setTimeout(function(){w(n+1)},250)}f()})(0)}   // sized, intro over, and still so for 3 checks
 var hb0=location.hash.match(/[#&]b=([^&]{1,100})/);if(hb0&&!MINI&&!D.world){var hbn='';try{hbn=decodeURIComponent(hb0[1])}catch(e){}if(hbn)afterIntro(function(){focusRepo(hbn,900,function(b){if(b)show({r:b.t.r,d:b.t.d})})})}
 window.addEventListener('message',function(ev){var m=ev.data;if(ev.source!==window&&ev.source!==parent||!m||m.caldera!=='upgrades'||D.world)return;var list=(Array.isArray(m.items)?m.items:Array.isArray(m.add)?m.add:[]).slice(0,7);if(!list.length)return;
-  if(!UPG)UPG={floors:{},trees:{},lights:{}};var step=Math.max(0,Math.min(3000,+m.step||1200)),rd=reduce||m.reduce||!step,home={x:cam.x,y:cam.y,z:cam.z},i=0,stop=false;
-  function put(u){var map=u.kind==='floor'?UPG.floors:u.kind==='tree'?UPG.trees:u.kind==='light'?UPG.lights:null;if(map&&u.repo)map[u.repo]=(+map[u.repo]||0)+1}
+  if(!UPG)UPG={floors:{},trees:{},lights:{},buildings:{}};var step=Math.max(0,Math.min(3000,+m.step||1200)),rd=reduce||m.reduce||!step,home={x:cam.x,y:cam.y,z:cam.z},i=0,stop=false;
+  function put(u){var map=u.kind==='floor'?UPG.floors:u.kind==='tree'?UPG.trees:u.kind==='light'?UPG.lights:u.kind==='building'?UPG.buildings:null;if(map&&u.repo)map[u.repo]=(+map[u.repo]||0)+1}
   function rest(){stop=true;while(i<list.length)put(list[i++]||{});draw()}
   if(rd){rest();return}
   var cv=document.querySelector('.c-stage canvas');if(cv)['pointerdown','wheel'].forEach(function(t){cv.addEventListener(t,function x(){cv.removeEventListener(t,x);if(!stop)rest()},{once:true})});
