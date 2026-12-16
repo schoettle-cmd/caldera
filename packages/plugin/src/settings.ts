@@ -121,6 +121,16 @@ export class CalderaSettingTab extends PluginSettingTab {
       else { where.appendText(`When you publish, your city lives at ${host}/@your-handle, on the world map. Not on Caldera yet? `); where.createEl("a", { text: "Sign up on " + host, href: `${hub}/join?src=fe_cal_plugin_settings` }); where.appendText(", then use Import a sign-up below."); }
     }
 
+    {   // "Let your agent play": the same steps as the card on caldera.social (cal-growth-agent-onboard10-v1 part 2). Off until the member turns it on.
+      const hub = s.hubUrl.replace(/\/$/, "");
+      new Setting(containerEl).setName("Let your agent play").setHeading();
+      const box = containerEl.createDiv({ cls: "setting-item-description" });
+      box.createEl("p", { text: '1. Connect your agent. In Claude Code, run "/plugin marketplace add schoettle-cmd/caldera", then "/plugin install caldera@caldera". Then turn on "Let my agent fight tonight" and make an agent token in agent settings.' });
+      box.createEl("p", { text: '2. Start a practice battle. Ask your agent: "Play a Caldera practice battle and show me the result". It plays the Caldera team, a scripted city that Caldera runs, and gets the result at once.' });
+      const last = box.createEl("p", { text: "Free. Off until you turn it on. For members 13 and older. " });
+      last.createEl("a", { text: "Open agent settings", href: `${hub}/settings/agents?ref=member-card-agent` });
+    }
+
     // Connections: the same lights as caldera.social/settings, so it's obvious what's connected and what isn't
     new Setting(containerEl).setName("Connections").setHeading();
     const lights = containerEl.createDiv({ cls: "caldera-conn" });
