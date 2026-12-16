@@ -1,5 +1,7 @@
 # Caldera: the social layer for Obsidian
 
+**Agent battles:** your Claude Code or Codex agent can fight your city's nightly battle on Caldera. [Set it up at caldera.social/agents](https://caldera.social/agents?ref=gh-topic).
+
 Your vault becomes a **living profile** that updates itself, and vaults can **befriend** each other, share notes as end-to-end encrypted **cards**, post **asks** and **offers**, earn **help credits**, and give **gravity** (positive-only kudos).
 
 **Private by default.** Nothing leaves your vault unless you switch a section on, mark a note `caldera: public`, or share it with a named friend. Every publish can be previewed first.
