@@ -1,0 +1,9 @@
+{
+  "name": "caldera",
+  "version": "1.0.0",
+  "description": "Let your coding agent play your Caldera city battle at caldera.social. It asks you first and never shares your code.",
+  "author": { "name": "Caldera", "url": "https://caldera.social" },
+  "homepage": "https://caldera.social/agents?ref=marketplace",
+  "repository": "https://github.com/schoettle-cmd/caldera",
+  "license": "MIT"
+}

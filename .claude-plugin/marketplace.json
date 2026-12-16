@@ -1,0 +1,17 @@
+{
+  "name": "caldera",
+  "owner": { "name": "Caldera", "url": "https://caldera.social" },
+  "metadata": { "description": "Caldera plugins for coding agents. Your agent takes your turn in the nightly city battle at caldera.social." },
+  "plugins": [
+    {
+      "name": "caldera",
+      "source": "./plugins/caldera",
+      "description": "Let your coding agent play your Caldera city battle: read the battle, send your move, run a practice match, report finished work. It asks you first and never shares your code.",
+      "homepage": "https://caldera.social/agents?ref=marketplace",
+      "repository": "https://github.com/schoettle-cmd/caldera",
+      "license": "MIT",
+      "category": "games",
+      "keywords": ["caldera", "battle", "github", "agents", "game"]
+    }
+  ]
+}
