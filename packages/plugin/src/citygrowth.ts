@@ -13,6 +13,7 @@
  * roofProps, mix, LANG, P, sky, T, cam, dpr, cranes, hits, NBM, byName, draw are all in scope.
  */
 import { ARMORY_JS } from "./cityarmory";
+import { DYN_JS } from "./citydyn";
 
 /** layout: estates join each neighborhood's districts before it is packed (inside `if(D.world)`, before sizing) */
 export const GROWTH_LAYOUT_JS = String.raw`
@@ -56,7 +57,7 @@ function growGround(c){if(!GROW)return;var dk=gDirt();
     for(var j=0;j<b.k;j++)for(var i=0;i<b.k;i++){var m=Math.max(i,j),X=b.x+i,Y=b.y+j;if(m!==S)continue;poly(c,dia(X,Y,1.02),(X+Y)%2?P.road:P.road2);
       if(gWin()&&s.ring)gOutline(c,X,Y,1.02,'rgba(196,181,255,.75)',1.2)}
     var x0=b.x-.5-.08,y0=b.y-.5-.08,x1=b.x+S-.5+.08,y1=b.y+S-.5+.08,A=corner(x0,y0),B=corner(x1,y0),C=corner(x1,y1),Dd=corner(x0,y1),h=3;
-    poly(c,[Dd,C,[C[0],C[1]+h],[Dd[0],Dd[1]+h]],P.walkSide);poly(c,[C,B,[B[0],B[1]+h],[C[0],C[1]+h]],P.walkSide);poly(c,[A,B,C,Dd],P.walk);
+    poly(c,[Dd,C,[C[0],C[1]+h],[Dd[0],Dd[1]+h]],P.walkSide);poly(c,[C,B,[B[0],B[1]+h],[C[0],C[1]+h]],P.walkSide);poly(c,[A,B,C,Dd],P.walk);if(dyOn())dyPlot(c,k,g,[A,B,C,Dd],col);
     var YD=yardOf(g);   // the Armory yard (cityarmory.ts): its empty lots are paved
     for(var li=0;li<S*S;li++){var ab=gXY(li),X2=b.x+ab[0],Y2=b.y+ab[1],cd=s.codes[li]||0,q=iso(X2,Y2),yk=cd===0&&YD?YD.at[ab[0]+','+ab[1]]:null;
       if(yk)yPad(c,X2,Y2,yk.k==='la');
@@ -82,6 +83,7 @@ function gShadow(t){var g=GM[t.key];if(!g||!g.b)return null;var s=g.cs||(g.cs=gS
 function growObject(c,t,i,j,p,LOD){var g=GM[t.key];if(!g||!g.b)return;var s=g.cs||(g.cs=gState(g)),S=s.side;if(yardObject(c,g,t.a,t.b,p))return;if(t.a>=S||t.b>=S)return;
   var li=gLot(t.a,t.b),cd=s.codes[li]||0,col=gLang(g),hc=gHc(g),dim=hc>=2,base=p.y+4,top=base,seed=hash(t.key)+li*7,isNew=gWin()&&s.fresh[li],v=gVar(t.key,li);
   if(dim)col=mix(col,.55,'#8A8E96');
+  if(dyOn()){dyLot(c,g,t.key,li,cd,p,col);return}   // the world's Now view: levels, today's floors, damage (citydyn.ts)
   if(typeof bRazeLot==='function'&&bRazeLot(t.key,i,j)>=1){if(LODN>0&&cd>0)pxHeap(c,p.x,base,.62,col,1,0,seed);return}   // 11-14: the fallen city's lot derezzed: a low heap on the grid
   var bd=typeof bDmg==='function'?bDmg(t.key,li):0,dcd=cd;if(bd>0){scorchHi(c,p.x,p.y+4,bd);if(bd>=.5&&cd>=4)cd=cd>4?cd-1:3}   // the Battle view: a hit lot drops a tier (a house to its frame) until it rebuilds
   var litp=dim?0:Math.min(P.lit==null?1:P.lit,hc===1?.25:.75),lq=Math.round(litp*8)/8,o={variant:v,col:col,seed:seed%12,litp:lq,dim:dim,stage:cd,crew:hc===0&&!gWin()&&!BON,turbine:false},ex=null;
@@ -130,7 +132,7 @@ function growOver(){if(!GROW)return;var c=cx,tn=performance.now();c.setTransform
     GDROPS=GDROPS.filter(function(d){return tn-d.born<900});c.save();c.globalCompositeOperation='lighter';
     GDROPS.forEach(function(d){var f=(tn-d.born)/900,y=d.y-95*(1-Math.min(1,f*1.4));if(f<.72){var gr=c.createLinearGradient(0,y-40,0,y);gr.addColorStop(0,gRgba(d.col,0));gr.addColorStop(1,gRgba(d.col,.95));c.strokeStyle=gr;c.lineWidth=2;c.beginPath();c.moveTo(d.x,y-40);c.lineTo(d.x,y);c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(d.x,y,1.6,0,7);c.fill()}
       else{var a=1-(f-.72)/.28;c.strokeStyle=gRgba(d.col,a*.9);c.lineWidth=1.2;c.beginPath();c.ellipse(d.x,d.y,6+(1-a)*8,3+(1-a)*4,0,0,7);c.stroke()}});c.restore()}
-  growDrops(c,tn)}
+  growDrops(c,tn);dyOver()}
 function gRibbon(c,x,y){c.strokeStyle='#D9D2C4';c.lineWidth=1;c.beginPath();c.moveTo(x-10,y);c.lineTo(x-10,y-14);c.moveTo(x+10,y+5);c.lineTo(x+10,y-9);c.stroke();c.strokeStyle='#E8457A';c.lineWidth=1.6;c.beginPath();c.moveTo(x-10,y-11);c.quadraticCurveTo(x,y-4,x+10,y-6);c.stroke()}
 function gTripod(c,x,y){c.strokeStyle='#CFC8B8';c.lineWidth=1;c.beginPath();c.moveTo(x,y-12);c.lineTo(x-4,y);c.moveTo(x,y-12);c.lineTo(x+4,y);c.moveTo(x,y-12);c.lineTo(x+1,y-2);c.stroke();c.fillStyle='#F2D24A';c.fillRect(x-2.5,y-15,5,3.5);minifig(c,x+9,y+2,'#F2D24A',7)}
 function gStorm(c,x,y,tn){c.save();c.fillStyle=sky==='night'?'rgba(40,46,64,.85)':'rgba(90,98,118,.8)';[[0,0,26],[-20,6,18],[20,5,20],[-8,-8,16]].forEach(function(o){c.beginPath();c.ellipse(x+o[0],y+o[1],o[2],o[2]*.55,0,0,7);c.fill()});
@@ -207,7 +209,7 @@ function growCard(key){var g=GM[key];if(!g||!g.v)return '';var v=g.v,st=v.st||{}
    +(gWin()&&(w.z||w.top||w.up)?'<div class="row"><span>'+e(wn.charAt(0).toUpperCase()+wn.slice(1))+'</span><b>'+[w.z?w.z+' broke ground':'',w.top?w.top+' topped out':'',w.up?w.up+' upgraded':''].filter(Boolean).join(', ')+'</b></div>':'')
    +yardRow(key)
    +'<div class="row"><span>State</span><b>'+e(GHEALTH[st.hc||0])+(st.idle!=null&&st.hc?' ('+st.idle+' days quiet)':'')+'</b></div>';
-  return '<div class="c-grow">'+rows+'</div>'}
+  return '<div class="c-grow">'+rows+'</div>'+dyCard(key)}
 // ---------------------------------------------------------------- the page's controls drive this
 if(GROW){gRefresh();window.CALDERA_GROWTH_API={
   view:function(v,data){GV=v||'now';if(data&&data.members)GDATA=data;GCUR=null;gRefresh();GDROPS=[];draw()},
@@ -223,4 +225,5 @@ if(GROW){gRefresh();window.CALDERA_GROWTH_API={
   plotInfo:function(h){var g=GM[h];if(!g)return null;var s=g.cs||gState(g);return {K:g.K,side:s.side,lots:s.codes.join(''),survey:s.survey,b:g.b?{x:g.b.x,y:g.b.y,k:g.b.k}:null,tile:g.b?tiles[(g.b.x+s.side)+','+(g.b.y)]:null}}};
   if(GVIEW0!=='now')GV=GVIEW0}
 ${ARMORY_JS}
+${DYN_JS}
 `;

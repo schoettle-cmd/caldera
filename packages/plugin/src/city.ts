@@ -1012,6 +1012,12 @@ PAL.grid=PAL.night;var P=PAL.night,phase='night',palKey='';
 // Auto: keyframes over the day (minutes after midnight), smoothly blended; the drawing details follow the nearest phase
 var DAYKEYS=[[0,'night'],[300,'night'],[390,'dawn'],[510,'day'],[990,'day'],[1095,'dusk'],[1185,'evening'],[1290,'night'],[1440,'night']];
 var BASE={night:'night',evening:'night',dawn:'dusk',dusk:'dusk',day:'day'};
+// the world page (cal-product-world-dynamic-v1): the sky follows Pacific time for every viewer, and the day is a dark
+// dusk-blue slate at every hour (member city pages keep the viewer's clock and the bright day)
+var WPTF=null;function worldMinPT(d){try{if(!WPTF)WPTF=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hourCycle:'h23',hour:'numeric',minute:'numeric',second:'numeric'});var o={};WPTF.formatToParts(d).forEach(function(p){o[p.type]=p.value});return (+o.hour%24)*60+(+o.minute)+(+o.second)/60}catch(err){return d.getHours()*60+d.getMinutes()}}
+if(D.world){(function(){var day=blendPal(PAL.evening,PAL.day,.3);day.sky=['#1B2836','#2F4556','#3E5568'];day.grass='#263A42';day.grass2='#2A3F47';day.grass3='#243840';day.park='#22383A';day.lit=.35;day.lamp=.35;day.light=.72;
+  var dawn=blendPal(PAL.night,day,.6);dawn.sky=['#1E2640','#4A4060','#8A5A5A'];dawn.lit=.6;var dusk=blendPal(PAL.evening,day,.35);dusk.sky=['#1A1E3A','#3A3555','#7A4E52'];dusk.lit=.8;
+  PAL.day=day;PAL.dawn=dawn;PAL.dusk=dusk;BASE.day='dusk'})()}
 var MODES=['auto','grid','dawn','day','dusk','evening','night'],SKYMODE='auto';
 try{var sv=localStorage.getItem('caldera-sky');if(sv&&MODES.indexOf(sv)>=0)SKYMODE=sv}catch(err){}
 var hm0=location.hash.match(/[#&]sky=([a-z]+)/);if(hm0&&MODES.indexOf(hm0[1])>=0)SKYMODE=hm0[1];
@@ -1020,7 +1026,7 @@ function rgba(c){if(c.charAt(0)==='#'){var n=parseInt(c.slice(1),16);return [n>>
 function hex2(v){var x=Math.max(0,Math.min(255,Math.round(v))).toString(16);return x.length<2?'0'+x:x}
 function lerpCol(a,b,f){var A=rgba(a),B=rgba(b),o=[0,1,2,3].map(function(k){return A[k]+(B[k]-A[k])*f});return o[3]>=.999?'#'+hex2(o[0])+hex2(o[1])+hex2(o[2]):'rgba('+Math.round(o[0])+','+Math.round(o[1])+','+Math.round(o[2])+','+o[3].toFixed(3)+')'}
 function blendPal(a,b,f){var o={};for(var k in a){var x=a[k],y=b[k];o[k]=typeof x==='number'?x+(y-x)*f:Array.isArray(x)?x.map(function(v,i){return lerpCol(v,y[i],f)}):lerpCol(x,y,f)}return o}
-function phaseNow(){var d=new Date(),m=at0?(+at0[1])*60+(+at0[2]):d.getHours()*60+d.getMinutes()+d.getSeconds()/60;
+function phaseNow(){var d=new Date(),m=at0?(+at0[1])*60+(+at0[2]):D.world?worldMinPT(d):d.getHours()*60+d.getMinutes()+d.getSeconds()/60;
   for(var i=0;i<DAYKEYS.length-1;i++){var a=DAYKEYS[i],b=DAYKEYS[i+1];if(m>=a[0]&&m<=b[0]){var f=(m-a[0])/((b[0]-a[0])||1);return {a:a[1],b:b[1],f:f*f*(3-2*f)}}}return {a:'night',b:'night',f:0}}
 function applySky(){var was=sky,k0=palKey;
   if(SKYMODE==='auto'){var ph=phaseNow();P=ph.a===ph.b?PAL[ph.a]:blendPal(PAL[ph.a],PAL[ph.b],ph.f);phase=ph.f<.5?ph.a:ph.b;sky=BASE[phase];palKey=ph.a+ph.b+Math.round(ph.f*40)}
@@ -1699,6 +1705,7 @@ var lastPT=0;function frame(){T=performance.now();bCam();if(BUILDING&&bActive())
     cx.globalAlpha=.32;cx.drawImage(L1,0,0);cx.globalAlpha=.22;cx.drawImage(L2,0,0);cx.globalAlpha=1;cx.drawImage(UL,0,0);
     cx.setTransform(dpr*cam.z,0,0,dpr*cam.z,dpr*cam.x,dpr*cam.y);drawUnderLive(cx,performance.now());return}
   if(D.world&&ucAnim())dirty=true;   // a frontier land arriving (J7)
+  if(D.world&&typeof dyDirty==='function'&&dyDirty())dirty=true;   // today's floors rising (citydyn.ts)
   if(dirty){var rd0=performance.now();if(sky==='grid'){tronGround();tronObjects()}else{drawGround();groundIntro(c1);var rd1=performance.now();drawObjects();if(window.CALDERA_LAST)CALDERA_LAST.groundMs=+(rd1-rd0).toFixed(1)}dirty=false;if(window.CALDERA_PERF&&CALDERA_PERF.push)CALDERA_PERF.push(performance.now()-rd0)}   // redraw timings for the perf check (off unless a page sets the array)
   var tn0=performance.now(),dts=lastPT?Math.min(200,tn0-lastPT)/1000:0;lastPT=tn0;if(sky!=='grid'){stepClouds(tn0);stepPrecip(dts)}stepWalks(tn0);
   drawSky();cx.setTransform(1,0,0,1,0,0);cx.drawImage(L1,0,0);hiLive();growUnder();if(typeof battleUnder==='function')battleUnder();drawTopics();drawTraces();drawVehicles();if(!BON){drawWalks();drawLife()}drawVis();cx.setTransform(1,0,0,1,0,0);cx.drawImage(L2,0,0);drawShimmer();drawRays();drawLit();drawWeather();drawLive();if(!BON)drawFx();growOver();battleOver();cx.setTransform(dpr*cam.z,0,0,dpr*cam.z,dpr*cam.x,dpr*cam.y);if(!BON){drawSteam(cx,performance.now());drawCrews(cx,performance.now())}drawAgents(cx,performance.now());drawHelis(cx,performance.now());if(WORLD){cx.setTransform(1,0,0,1,0,0);cx.drawImage(L3,0,0)}
