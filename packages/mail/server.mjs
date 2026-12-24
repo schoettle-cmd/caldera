@@ -21,7 +21,8 @@ function verify(headers, body) {
   const expected = crypto.createHmac("sha256", key).update(`${id}.${ts}.${body}`).digest("base64");
   return sigs.split(" ").some(s => {
     const v = s.split(",")[1] || "";
-    return v.length === expected.length && crypto.timingSafeEqual(Buffer.from(v), Buffer.from(expected));
+    const x = Buffer.from(v), y = Buffer.from(expected);   // byte lengths: a non-ASCII value can have the same string length
+    return x.length === y.length && crypto.timingSafeEqual(x, y);
   });
 }
 
