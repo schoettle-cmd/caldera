@@ -82,13 +82,13 @@ function ucCard(b){var key=b.d.nb,lg=key.slice(1),u=(WORLD.uc||{})[key]||{},base
   nrep=n?n.ds.reduce(function(s,d){return s+d.repos.length},0):b.d.repos.length,all=u.n||nrep,dt=u.at?new Date(u.at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'',
   claim=base+'/claim/'+encodeURIComponent(lg);sel=null;
   card.classList.remove('is-dir');card.setAttribute('role','dialog');card.setAttribute('aria-labelledby','uc-n');
-  card.innerHTML='<button type="button" class="x uc-x" aria-label="Close">&times;</button><span class="uc-tag">'+UCFL+'Unclaimed</span><h2 class="uc-n" id="uc-n">'+e(key)+'</h2>'
+  card.innerHTML='<button type="button" class="x uc-x" aria-label="Close">&times;</button><span class="uc-tag">'+UCFL+(u.org?'Public project':'Unclaimed')+'</span><h2 class="uc-n" id="uc-n">'+e(key)+'</h2>'
     +'<p class="uc-by">'+(u.by?'added by <a href="'+e(base+'/'+u.by+'/')+'">'+e(u.by)+'</a>':'added by Caldera')+(dt?' &middot; '+e(dt):'')+'</p>'
     +(mine?'<p class="uc-p">You added this land. You earn 50 credits when they claim it.</p>':'')
     +'<p class="uc-p">From public GitHub activity, not a member.</p>'
-    +'<dl class="uc-dl"><dt>City</dt><dd>'+all+' public repo'+(all===1?'':'s')+(all>nrep?', '+nrep+' shown':', 1 building each')+'</dd>'+(u.a?'<dt>Today</dt><dd>'+(ucWork(u.a.d)||'Quiet so far')+'</dd><dt>Last 7 days</dt><dd>'+ucWork(u.a.w)+'</dd>':'')+'<dt>Battles</dt><dd>Nobody can hit this city before it is claimed.</dd></dl>'
-    +'<div class="uc-btn"><a class="uc-go" href="'+e(claim)+'">'+UCGH+'Claim this land</a>'+(mine?'<button type="button" class="uc-2" data-uc-copy>Copy the claim link</button>':'')+'</div>'
-    +'<p class="uc-s">Is this your GitHub? Sign in with GitHub to prove it. The lights come on.</p><a class="uc-rm" href="'+e(claim+'/remove')+'">Take me off</a>';
+    +'<dl class="uc-dl"><dt>City</dt><dd>'+all+' public repo'+(all===1?'':'s')+(all>nrep?', '+nrep+' shown':', 1 building each')+'</dd>'+(u.a?'<dt>Today</dt><dd>'+(ucWork(u.a.d)||'Quiet so far')+'</dd><dt>Last 7 days</dt><dd>'+ucWork(u.a.w)+'</dd>':'')+'<dt>Battles</dt><dd>'+(u.org?'Nobody can hit this city.':'Nobody can hit this city before it is claimed.')+'</dd></dl>'
+    +'<div class="uc-btn">'+(u.org?'<a class="uc-go" href="'+e(base+'/gh/'+encodeURIComponent(lg))+'">See the city</a>':'<a class="uc-go" href="'+e(claim)+'">'+UCGH+'Claim this land</a>')+(mine?'<button type="button" class="uc-2" data-uc-copy>Copy the claim link</button>':'')+'</div>'
+    +(u.org?'':'<p class="uc-s">Is this your GitHub? Sign in with GitHub to prove it. The lights come on.</p>')+'<a class="uc-rm" href="'+e(claim+'/remove')+'">Take me off</a>';
   card.hidden=false;var x=card.querySelector('.x');x.onclick=function(){WFOCUS=null;show(null)};
   var cb=card.querySelector('[data-uc-copy]');if(cb)cb.onclick=function(){var done=function(){cb.textContent='Copied';setTimeout(function(){cb.textContent='Copy the claim link'},2000)},
     fail=function(){var i=document.createElement('input');i.readOnly=true;i.value=claim;i.className='uc-url';i.setAttribute('aria-label','Claim link');cb.replaceWith(i);i.focus();i.select()};
