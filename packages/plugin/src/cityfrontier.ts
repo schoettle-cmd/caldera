@@ -78,17 +78,16 @@ var UCGH='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" 
   UCFL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 0h12l-2.5 4 2.5 4H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 2.5"/></svg>';
 function ucCard(b){var key=b.d.nb,lg=key.slice(1),u=(WORLD.uc||{})[key]||{},base=ucBase(),me=worldMe(),mine=!!(me&&u.by&&me===String(u.by).toLowerCase()),n=NBM[key],
   nrep=n?n.ds.reduce(function(s,d){return s+d.repos.length},0):b.d.repos.length,all=u.n||nrep,dt=u.at?new Date(u.at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'',
-  claim=base+'/claim/'+encodeURIComponent(lg),arm=typeof window.CALDERA_ARMORY_TARGET==='function'&&window.CALDERA_ARMORY_TARGET(null);sel=null;
+  claim=base+'/claim/'+encodeURIComponent(lg);sel=null;
   card.classList.remove('is-dir');card.setAttribute('role','dialog');card.setAttribute('aria-labelledby','uc-n');
   card.innerHTML='<button type="button" class="x uc-x" aria-label="Close">&times;</button><span class="uc-tag">'+UCFL+'Unclaimed</span><h2 class="uc-n" id="uc-n">'+e(key)+'</h2>'
     +'<p class="uc-by">'+(u.by?'added by <a href="'+e(base+'/'+u.by+'/')+'">'+e(u.by)+'</a>':'added by Caldera')+(dt?' &middot; '+e(dt):'')+'</p>'
     +(mine?'<p class="uc-p">You added this land. You earn 50 credits when they claim it.</p>':'')
     +'<p class="uc-p">Built from public GitHub data. Not a Caldera member yet.</p>'
-    +'<dl class="uc-dl"><dt>City</dt><dd>'+all+' public repo'+(all===1?'':'s')+(all>nrep?', '+nrep+' shown':', 1 building each')+'</dd><dt>Battles</dt><dd>Can be a target. Damage is for show and heals by the next day.</dd></dl>'
-    +'<div class="uc-btn"><a class="uc-go" href="'+e(claim)+'">'+UCGH+'Claim this land</a>'+(arm?'<button type="button" class="uc-2" data-uc-arm>Target in the Armory</button>':'')+(mine?'<button type="button" class="uc-2" data-uc-copy>Copy the claim link</button>':'')+'</div>'
+    +'<dl class="uc-dl"><dt>City</dt><dd>'+all+' public repo'+(all===1?'':'s')+(all>nrep?', '+nrep+' shown':', 1 building each')+'</dd><dt>Battles</dt><dd>Nobody can hit this city before it is claimed.</dd></dl>'
+    +'<div class="uc-btn"><a class="uc-go" href="'+e(claim)+'">'+UCGH+'Claim this land</a>'+(mine?'<button type="button" class="uc-2" data-uc-copy>Copy the claim link</button>':'')+'</div>'
     +'<p class="uc-s">Is this your GitHub? Sign in with GitHub to prove it. The lights come on.</p><a class="uc-rm" href="'+e(claim+'/remove')+'">Remove my land</a>';
   card.hidden=false;var x=card.querySelector('.x');x.onclick=function(){WFOCUS=null;show(null)};
-  var ab=card.querySelector('[data-uc-arm]');if(ab)ab.onclick=function(){WFOCUS=null;show(null);window.CALDERA_ARMORY_TARGET(key)};
   var cb=card.querySelector('[data-uc-copy]');if(cb)cb.onclick=function(){var done=function(){cb.textContent='Copied';setTimeout(function(){cb.textContent='Copy the claim link'},2000)},
     fail=function(){var i=document.createElement('input');i.readOnly=true;i.value=claim;i.className='uc-url';i.setAttribute('aria-label','Claim link');cb.replaceWith(i);i.focus();i.select()};
     try{navigator.clipboard.writeText(claim).then(done,fail)}catch(err){fail()}};
