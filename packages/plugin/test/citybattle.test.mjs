@@ -30,41 +30,47 @@ function world(sky, clock, data, reduce = false, store = memStore(), b2h = 30) {
     var tiles={};for(var j=0;j<=H;j++)for(var i=0;i<=W;i++)tiles[i+','+j]={t:'g'};tiles['2,9']={t:'b',d:DA,r:RA1};tiles['4,9']={t:'b',d:DA,r:RA2};tiles['12,9']={t:'b',d:DB,r:RB1};tiles['14,9']={t:'b',d:DB,r:RB2};
     function bh(r){return r.commits}function gState(g){return g.cs}function gLang(g){return g.lang}var cx=mk();var PURE=false;`;
   const F = class extends Date { static now() { return clock.t; } };
-  return new Function("PAL", "mk", "DATA", "FakeDate", "CLOCK", "STORE", pre + HIFI_JS + STREET_JS + BATTLE_DRAW_JS + `; return {api:window.CALDERA_BATTLE_API,stateLoad:bStateLoad,sync:function(){bStateSync(bPlan(Date.now()),Date.now())},rebOf:bRebuildOf,over:battleOver,plan:function(){return bPlan(Date.now())},S:bS,now:bNow,dmg:function(i,j){return bBld(null,i,j)},reb:bRebuild,draws:function(){return draws},bp:function(){return BP.length},vox:function(){return BP.filter(function(p){return p.k==='vox'}).length},voxDown:function(){return BP.filter(function(p){return p.k==='vox'&&p.down}).length},cranes:cranes,bcam:bCam,camera:cam,rep:function(){return BREP},ribbons:function(){return BTR.length},dbg:function(){return {H:JSON.stringify(Object.keys(BHITB).map(function(k){return [k,Object.keys(BHITB[k])]})),B:Object.keys(BBAT).join(' '),sh:BPLAN.shots.map(function(s){return [s.a,s.d,s.lot,s.f,!!s.b,s.b&&s.b.idx,bImpactAt(bS(),s)-bS().salvo]}),S:[bS().salvo,bS().hold,bS().end,bNow()]}},
+  return new Function("PAL", "mk", "DATA", "FakeDate", "CLOCK", "STORE", pre + HIFI_JS + STREET_JS + BATTLE_DRAW_JS + `; return {win:window,api:window.CALDERA_BATTLE_API,stateLoad:bStateLoad,sync:function(){bStateSync(bPlan(Date.now()),Date.now())},rebOf:bRebuildOf,over:battleOver,plan:function(){return bPlan(Date.now())},S:bS,now:bNow,dmg:function(i,j){return bBld(null,i,j)},reb:bRebuild,draws:function(){return draws},bp:function(){return BP.length},vox:function(){return BP.filter(function(p){return p.k==='vox'}).length},voxDown:function(){return BP.filter(function(p){return p.k==='vox'&&p.down}).length},cranes:cranes,bcam:bCam,camera:cam,rep:function(){return BREP},ribbons:function(){return BTR.length},dbg:function(){return {H:JSON.stringify(Object.keys(BHITB).map(function(k){return [k,Object.keys(BHITB[k])]})),B:Object.keys(BBAT).join(' '),sh:BPLAN.shots.map(function(s){return [s.a,s.d,s.lot,s.f,!!s.b,s.b&&s.b.idx,bImpactAt(bS(),s)-bS().salvo]}),S:[bS().salvo,bS().hold,bS().end,bNow()]}},
     art:{bBlK:bBlK,bBlast:bBlast,bMissileFly:bMissileFly,bBigFx:bBigFx,spScorch:spScorch,spPuff:spPuff,setZ:function(z){cam.z=z},pool:function(){return BP},padHi:padHi,stackHi:stackHi,chuteHi:chuteHi,chuteDownHi:chuteDownHi,launcherHi:launcherHi,badgeHi:badgeHi,countdownHi:countdownHi,missileHi:missileHi,ruinHi:ruinHi,bTraj:bTraj,bImpactFx:bImpactFx,bStep:bStep,bDrawParticles:bDrawParticles,bLaunchFx:bLaunchFx,bShieldFx:bShieldFx,bLandFx:bLandFx,bSchedule:bSchedule,bSegment:bSegment,bSlot:bSlot,bBeats:bBeats,bDrawCollapse:bDrawCollapse,bRubblePiles:bRubblePiles,collapses:function(){return BCOL.length},bld:function(){return BBLD},bRepCam:bRepCam,bPadZoom:bPadZoom,bWideFrame:bWideFrame,bRibbonFill:bRibbonFill,bDrawRibbons:bDrawRibbons,bLaunchFxBig:bLaunchFxBig,BRT:BRT,BSPEEDS:BSPEEDS,bSpeedOf:bSpeedOf,bSpeedNext:bSpeedNext,bRealMs:bRealMs,bVirt:bVirt,bClampZoom:bClampZoom,bClampCam:bClampCam,bMapBounds:bMapBounds,bFitCam:bFitCam,bCamLim:bCamLim,bHitsNow:bHitsNow,bHitLabels:bHitLabels,bRepFlight:bRepFlight,bPadFrame:bPadFrame,bHitFrame:bHitFrame,bHitK:bHitK,bSettleAt:bSettleAt,bFlying:bFlying,bTwoFrame:bTwoFrame,fx:function(){return BFXT},userCam:bUserCam,bVis:bVis,bFallOf:bFallOf,bFallFrame:bFallFrame,bRaze:bRaze,bRazeLot:bRazeLot,bHitsOn:bHitsOn,under:battleUnder,bBigFx:bBigFx,bNukeFx:bNukeFx,bRezFx:bRezFx,bRezHeap:bRezHeap,bFleetHi:bFleetHi,bShakeAt:bShakeAt,BFL:BFL,bCardState:bCardState,bCardRanks:bCardRanks,bCardSpeed:bCardSpeed,bCardPlan:bCardPlan,bCardStandOf:bCardStandOf,bCardModel:bCardModel,bCardTimes:bCardTimes,bCardAt:bCardAt,bCardClear:bCardClear,bFlyModel:bFlyModel,bcRank:bcRank,bCardLive:bCardLive,bcCityLine:bcCityLine,bCardHTML:bCardHTML,bFlyHTML:bFlyHTML,bcMoney:bcMoney,bCardPick:bCardPick,bUsd:bUsd,bImpactOf:bImpactOf,lb:{model:bLbModel,tally:bLbTally,html:bLbHTML,buttons:bLbButtons,draw:bLbDraw,XL:BLXL,file:bLbFile,h:bLbH,css:BLCSS,canSave:bCardCanSave,N:BLN},BVMIN:BVMIN,BDES:BDES,pool:function(){return BP}},setLOD:function(v){LODN=v},card:battleCard,pu:{isTap:puIsTap,pool:function(){return PUP},plume:puPlume,crane:puCrane,target:puTarget,draw:puDraw,max:puMax,setVw:function(v){vw=v}},setPure:function(v){PURE=!!v},text:function(){var n=cx.__n.text||0;cx.__n.text=0;return n}}`)(PAL, stubCtx, data, F, clock, store);
 }
 /** a localStorage stand-in (a broken one throws on every call) */
 function memStore(broken = false) { const m = new Map(); return { getItem: k => { if (broken) throw new Error("quota"); return m.has(k) ? m.get(k) : null }, setItem: (k, v) => { if (broken) throw new Error("quota"); m.set(k, String(v)) }, removeItem: k => m.delete(k), get size() { return m.size }, raw: k => m.get(k) }; }
-const data = () => ({ at: "x", night: "2026-11-07", t0: at(2), next: at(2) + 864e5, members: { "@a": { sh: .2, beg: 0, ammo: 20, best: "cannon", shots: 6, hits: [], reb: 100 }, "@b": { sh: 0, beg: 0, ammo: 5, best: "catapult", shots: 2, hits: [], reb: 100 } },
-  shots: [["@a", "@b", "cannon", 1, at(2, 1), 0, 0, 0], ["@a", "@b", "cannon", 1, at(2, 2), 1, 0, 0], ["@a", "@b", "cannon", 0, at(2, 3), -1, 1, 0], ["@a", "@b", "cannon", .5, at(2, 4), 0, 0, 0], ["@a", "@b", "cannon", 1, at(2, 5), 2, 0, 0], ["@a", "@b", "cannon", 1, at(2, 6), 1, 0, 0],
-    ["@b", "@a", "catapult", 1, at(2, 7), 3, 0, 0], ["@b", "~raiders", "catapult", .4, at(2, 8), -1, 0, 0]],
-  prev: { night: "2026-11-06", t0: at(2) - 864e5, shots: [["@b", "@a", "catapult", 1, at(2, 7) - 864e5, 0, 0, 0]] } });
+/** the hub's answer (cal-day-night-v1): a night starts at 20:00 (the harness uses the machine's own day as the Pacific day), waves
+ *  every two hours, dawn 06:00, whole 08:00. data(): by day, last night's battle; tonight(): the same shots as tonight's battle */
+const H1 = 36e5, clockAt = (t0) => ({ build: t0 - 12 * H1, t0, waves: [0, 2, 4, 6, 8].map(h => t0 + h * H1), dawn: t0 + 10 * H1, whole: t0 + 12 * H1, next: { t0: t0 + 24 * H1 } });
+const nightOf = (t0, night, live) => { const w = clockAt(t0).waves, P = clockAt(t0 - 24 * H1).waves[0]; return { at: "x", now: t0, live, night, t0, next: t0 + 24 * H1, clock: clockAt(t0), members: { "@a": { sh: .2, beg: 0, ammo: 20, best: "cannon", shots: 6, hits: [], reb: 100 }, "@b": { sh: 0, beg: 0, ammo: 5, best: "catapult", shots: 2, hits: [], reb: 100 } },
+  shots: [["@a", "@b", "cannon", 1, w[0], 0, 0, 0], ["@a", "@b", "cannon", 1, w[0], 1, 0, 0], ["@a", "@b", "cannon", 0, w[0], -1, 1, 0], ["@a", "@b", "cannon", .5, w[0], 0, 0, 0], ["@a", "@b", "cannon", 1, w[0], 2, 0, 0], ["@a", "@b", "cannon", 1, w[0], 1, 0, 0],
+    ["@b", "@a", "catapult", 1, w[0], 3, 0, 0], ["@b", "~raiders", "catapult", .4, w[0], -1, 0, 0]],
+  prev: { night: "2026-11-06", t0: t0 - 24 * H1, shots: [["@b", "@a", "catapult", 1, P, 0, 0, 0]] } }; };
+const data = () => nightOf(at(20) - 24 * H1, "2026-11-07", 0);
+const tonight = () => nightOf(at(20), "2026-11-07", 1);
+/** any night's data as tonight's battle, every shot in the 20:00 wave */
+const live = (d) => ({ ...d, live: 1, t0: at(20), next: at(44), clock: clockAt(at(20)), shots: d.shots.map((s) => { const r = s.slice(); r[4] = at(20); return r; }) });
 
-test("battle day: the schedule puts the drop at noon, the salvo at 20:00 and the cranes from midnight to noon; the clock decides the state", () => {
-  const clock = { t: at(16), p: 1000 }, Wd = world("day", clock, data()); Wd.api.view(true);
-  const P = Wd.plan(), S = Wd.S(); assert.equal(P.n, 8); assert.equal(S.D, at(12)); assert.equal(S.salvo, at(20)); assert.equal(S.hold, at(24)); assert.equal(S.end, at(12) + 864e5);
-  Wd.over(); let ph = Wd.api.phase(); assert.equal(ph.seg, "loading"); assert.equal(ph.landed, 8, "everything dropped at noon"); assert.equal(ph.fired, 0); assert.equal(ph.until, at(20));
-  assert.equal(Wd.dmg(12, 9), 0, "nothing hit before the salvo"); assert.ok(Wd.card("@a").includes("loading"));
-  clock.t = at(19, 59, 58); Wd.over(); assert.equal(Wd.api.phase().seg, "countdown");
-  // the salvo: 20:00:00.4 has every tube fired; the first hits land 2.5 to 4 s later and the towers lose their top floors
-  clock.t = at(20, 0, 1); Wd.over(); ph = Wd.api.phase(); assert.equal(ph.seg, "salvo"); assert.equal(ph.fired, 8, "all at the same time across the plane");
-  clock.t = at(20, 0, 10); const d0 = Wd.draws(); Wd.over(); assert.ok(Wd.draws() > d0, "impacts redraw the cache");
-  // @a's shots at @b: lots 0, 1, 0(.5), 2, 1 on two towers -> tower 0 gets lots 0, 0, 2 (1 + .5 + 1), tower 1 gets lots 1, 1 (2)
-  assert.equal(Wd.dmg(12, 9), 1, "tower b1: capped at 1"); assert.equal(Wd.dmg(14, 9), 1, "tower b2"); assert.equal(Wd.dmg(2, 9), 0, "@b's catapult hit lot 3 -> a's tower 1"); assert.equal(Wd.dmg(4, 9), 1);
-  clock.t = at(23); Wd.over(); assert.equal(Wd.api.phase().seg, "damage"); assert.equal(Wd.dmg(14, 9), 1, "the damage holds until midnight"); assert.equal(Wd.reb(), 0);
+test("the live battle on the hub's clock: empty pads by day, a wave loads, counts down and fires from 20:00, the damage holds to 06:00, whole at 08:00", () => {
+  const clock = { t: at(16), p: 1000 }, day = world("day", clock, data()); day.api.view(true); day.over();
+  assert.equal(day.plan().n, 0, "by day no shot is on the map"); assert.equal(day.api.phase().seg, "idle"); assert.equal(day.dmg(12, 9), 0, "everything stands");
+  clock.t = at(20, 0, 3); const Wd = world("night", clock, tonight()); Wd.api.view(true);
+  const S = Wd.S(); assert.equal(Wd.plan().n, 8); assert.equal(S.salvo, at(20)); assert.equal(S.hold, at(30)); assert.equal(S.end, at(32));
+  Wd.over(); let ph = Wd.api.phase(); assert.equal(ph.seg, "loading"); assert.equal(ph.fired, 0); assert.equal(Wd.dmg(12, 9), 0, "nothing hit before the launch");
+  clock.t = at(20, 0, 13); Wd.over(); assert.equal(Wd.api.phase().seg, "countdown");
+  clock.t = at(20, 0, 16); Wd.over(); ph = Wd.api.phase(); assert.equal(ph.seg, "salvo"); assert.equal(ph.fired, 8, "the wave goes together");
+  clock.t = at(20, 0, 25); const d0 = Wd.draws(); Wd.over(); assert.ok(Wd.draws() > d0, "impacts redraw the cache");
+  assert.equal(Wd.dmg(12, 9), 1, "tower b1: capped at 1"); assert.equal(Wd.dmg(14, 9), 1, "tower b2"); assert.equal(Wd.dmg(2, 9), 0); assert.equal(Wd.dmg(4, 9), 1);
+  clock.t = at(23); Wd.over(); assert.equal(Wd.api.phase().seg, "damage"); assert.equal(Wd.api.phase().until, at(30)); assert.equal(Wd.reb(), 0);
+  clock.t = at(29, 59); Wd.over(); assert.equal(Wd.dmg(14, 9), 1, "the damage holds until 06:00");
+  clock.t = at(31); Wd.over(); assert.equal(Wd.api.phase().seg, "rebuild"); assert.equal(Wd.api.phase().until, at(32)); assert.ok(Math.abs(Wd.reb() - .5) < .01, "half done at 07:00");
+  const d1 = Wd.draws(); clock.t = at(31, 30); Wd.over(); assert.ok(Wd.draws() > d1, "a new sixth: the buildings redraw");
+  const d2 = Wd.draws(); clock.t = at(31, 30, 20); Wd.over(); assert.equal(Wd.draws(), d2, "same sixth: no redraw");
+  clock.t = at(32); Wd.over(); assert.equal(Wd.dmg(2, 9), 0); assert.equal(Wd.dmg(12, 9), 0); assert.equal(Wd.dmg(14, 9), 0, "damage zero at 08:00"); assert.equal(Wd.api.phase().seg, "idle"); assert.equal(Wd.api.phase().until, at(44), "the next battle");
 });
 
-test("battle day: by night the cranes rebuild in six steps, the cache redraws per step, everything is whole by noon; the right night is rebuilt", () => {
-  const clock = { t: at(9), p: 1000 }, Wd = world("night", clock, data()); Wd.api.view(true);
-  assert.equal(Wd.plan().night, "2026-11-06", "the hub already ran at 02:00 today, so the morning rebuilds the night before");
-  Wd.over(); const ph = Wd.api.phase(); assert.equal(ph.seg, "rebuild"); assert.equal(ph.until, at(12)); assert.ok(Math.abs(Wd.reb() - .75) < .01);
-  assert.equal(Wd.dmg(2, 9), Math.ceil(.25 * 24) / 24, "a quarter of the damage left at 09:00 on a's tower 0");
-  const d0 = Wd.draws(); clock.t = at(10, 30); Wd.over(); assert.ok(Wd.draws() > d0, "a new sixth: the buildings redraw");
-  const d1 = Wd.draws(); clock.t = at(10, 31); Wd.over(); assert.equal(Wd.draws(), d1, "same sixth: no redraw");
-  clock.t = at(11, 59, 59); Wd.over(); assert.equal(Wd.dmg(2, 9), 0, "whole by noon");
-  const early = data(); early.t0 -= 864e5; early.prev.t0 -= 864e5;   // the hub has not run yet: "last night" is still yesterday's
-  const W2 = world("night", { t: at(1), p: 1 }, early); W2.api.view(true); assert.equal(W2.plan().night, "2026-11-07"); assert.equal(W2.api.phase().seg, "rebuild");
-  const W3 = world("day", { t: at(13), p: 1 }, early); W3.api.view(true); assert.equal(W3.plan().n, 0, "a night already fired yesterday never fires twice");
+test("the live battle: a shot flies in its own wave; a wrong device clock is corrected with the hub's time; the night's data past 08:00 fires nothing", () => {
+  const d = tonight(), w = d.clock.waves; d.shots = d.shots.slice(0, 3).concat([["@b", "@a", "catapult", 1, w[2], 3, 0, 0]]);
+  const clock = { t: at(23, 30), p: 1 }, Wd = world("night", clock, d); Wd.api.view(true); Wd.over(); let ph = Wd.api.phase(); assert.equal(ph.fired, 3); assert.equal(Wd.dmg(4, 9), 0, "the 00:00 shot has not flown");
+  clock.t = at(24, 0, 13); Wd.over(); assert.equal(Wd.api.phase().seg, "countdown"); clock.t = at(24, 0, 30); Wd.over(); assert.equal(Wd.api.phase().fired, 4); assert.equal(Wd.dmg(4, 9), 1);
+  const off = { t: at(20, 1) - 7 * H1, p: 1 }, W2 = world("night", off, tonight()); W2.win.CALDERA_SKEW = 7 * H1; W2.api.view(true); W2.over(); assert.equal(W2.api.phase().seg, "damage", "a device seven hours behind shows the same minute");
+  const old = tonight(); clock.t = at(33); const W3 = world("day", clock, old); W3.api.view(true); assert.equal(W3.plan().n, 0);
 });
 
 test("cinematic replay: one strike beat per city, most missiles first, raiders from the sea last; each beat under 14.5 s (Mike 11-20: slower; + the 2 s strike card), 20 to 120 s in all; the camera eases to a two-shot of pad and target, keeps the missile in frame into the hit, then the wide shot, the cranes, and the map is handed back", () => {
@@ -87,7 +93,7 @@ test("cinematic replay: one strike beat per city, most missiles first, raiders f
   // LEADERBOARD.md (Mike 11-21): at the end the clock holds at S.end and the results board goes up in place of an exit; Exit ends it
   ph = at0(S.end + 10); assert.equal(ph.replay, true, "the replay holds at its end"); assert.equal(ph.board, true, "the board is up"); assert.equal(ph.stage, "done"); assert.equal(ph.t, S.end, "the clock stands at S.end");
   clock.p += 5000; Wd.over(); assert.equal(Wd.api.phase().t, S.end, "no timer: it stays until the viewer picks a button"); assert.ok(Wd.api.board(), "board()"); assert.equal(Wd.dmg(12, 9), 0, "the map stands whole behind it");
-  assert.equal(Wd.api.boardAct("exit"), true); ph = Wd.api.phase(); assert.equal(ph.replay, false, "Exit ends the replay"); assert.equal(Wd.api.board(), null); assert.equal(Wd.dmg(12, 9), 0, "back to the original state"); assert.equal(Wd.ribbons(), 0); assert.equal(ph.seg, "loading", "the live afternoon again");
+  assert.equal(Wd.api.boardAct("exit"), true); ph = Wd.api.phase(); assert.equal(ph.replay, false, "Exit ends the replay"); assert.equal(Wd.api.board(), null); assert.equal(Wd.dmg(12, 9), 0, "back to the original state"); assert.equal(Wd.ribbons(), 0); assert.equal(ph.seg, "idle", "the live build day again");
   Wd.api.replay(); Wd.api.stop(); assert.equal(Wd.api.phase().replay, false);
 });
 
@@ -109,7 +115,7 @@ test("cinematic replay: beats from 1 to 8 cities, at most 6 full strikes (the re
   W2.api.skip(); assert.equal(W2.api.phase().stage, "wide"); W2.api.skip(); assert.equal(W2.api.phase().stage, "rebuild"); W2.api.skip(); clock.p += 1; W2.bcam(); W2.over(); assert.equal(W2.api.phase().board, true, "skipping the cranes goes to the results board"); W2.api.boardAct("exit"); assert.equal(W2.api.phase().replay, false, "and Exit ends the replay");
   // the demo: a sample battle between the biggest cities on the map, raiders last, labelled demo; the live plan is untouched
   assert.equal(W2.api.replay("demo"), 11); ph = W2.api.phase(); assert.equal(ph.demo, true); assert.equal(ph.beats, 3); assert.deepEqual(W2.rep().R.beats.map((b) => b.a), ["@a", "@b", "~raiders"]); assert.equal(W2.rep().R.beats[0].n, 5);
-  W2.api.stop(); assert.equal(W2.plan().n, 8, "today's plan is still today's"); assert.equal(W2.api.phase().demo, undefined);
+  W2.api.stop(); assert.equal(W2.plan().n, 0, "the live plan is still the day's: nothing in the air"); assert.equal(W2.api.phase().demo, undefined);
   W2.api.replay(); W2.api.seek(R.beats[1].launch + 100); assert.equal(W2.api.phase().beat, 2, "seek lands in beat 2"); W2.api.seek(200); assert.equal(W2.api.phase().stage, "pre", "and back"); assert.equal(W2.ribbons() === 0 || W2.rep().P.shots.every((s) => !s.tr || !s.tr.pts.length), true, "seeking back clears the ribbons ahead"); W2.api.stop();
   const c = stubCtx(); W2.api.replay(); clock.p += R.beats[0].launch + 600; W2.bcam(); W2.over(); clock.p += 120; W2.over(); W2.art.bDrawRibbons(c, W2.now()); W2.art.bLaunchFxBig(0, 0, -1); assert.ok(c.__n.ops > 4, "ribbons stroke");
 });
@@ -248,7 +254,7 @@ test("aim points: every shot lands on the roof of one of the defender's repo tow
   for (const night of ["2026-11-07", "2026-11-08", "2026-11-09"]) for (let seed = 0; seed < 6; seed++) {
     const d = data(); d.night = night; d.shots = []; const who = ["@a", "@b"]; for (let i = 0; i < 14; i++) { const a = who[(i + seed) % 2], df = who[(i + seed + 1) % 2]; d.shots.push([a, df, "cannon", i % 5 === 3 ? 0 : 1, at(2, i), (i * 7 + seed) % 5 - 1, 0, 0]); }
     d.shots.push(["@a", "@c", "cannon", 1, at(2, 20), 0, 0, 0], ["@c", "@a", "cannon", 1, at(2, 21), 0, 0, 0], ["~raiders", "@b", "cannon", 1, at(2, 22), -1, 0, 0]);
-    const Wd = world("day", { t: at(16), p: 1 }, d); Wd.api.view(true); const P = Wd.plan(), B = Wd.art.bld();
+    const Wd = world("day", { t: at(21), p: 1 }, live(d)); Wd.api.view(true); const P = Wd.plan(), B = Wd.art.bld();
     assert.deepEqual(B["@a"].map((b) => b.r.name), ["a1", "a2"]); assert.deepEqual(B["@b"].map((b) => b.r.name), ["b1", "b2"], "tallest first");
     assert.equal(P.n, 15, "the shot at @c (no towers) is dropped, @c's own pad does not exist: dropped too"); assert.equal(P.dropped, 2);
     for (const s of P.shots) { assert.ok(s.b && s.to, "a target tower"); assert.ok(s.d.charAt(0) === "@" ? s.b.r && B[s.d].includes(s.b) : true, "one of the defender's own");
@@ -309,18 +315,18 @@ test("saved battle state: v1 round-trips, the pre-11-11 shape migrates, corrupt 
 });
 
 test("saved battle state: the morning rebuild writes caldera.battle.state, a reload picks up the saved progress (never backwards), a new night starts fresh, a broken store is harmless", () => {
-  const store = memStore(), clock = { t: at(9), p: 1000 }, W = world("night", clock, data(), false, store); W.api.view(true); W.over();
-  const saved = JSON.parse(store.raw("caldera.battle.state")); assert.equal(saved.v, 1); assert.equal(saved.night, "2026-11-06"); assert.ok(saved.bld["@a|0"], "a's hit tower is on record: " + JSON.stringify(saved.bld));
-  assert.ok(Math.abs(saved.bld["@a|0"].f - .75) < .01 && saved.bld["@a|0"].d === 1, "75% rebuilt at 09:00, full damage held");
-  // the same page reloads with the clock an hour earlier (a timezone change, a wrong clock): the tower keeps its 75%, the schedule says 66%
-  const clock2 = { t: at(8), p: 1000 }, W2 = world("night", clock2, data(), false, store); W2.api.view(true); W2.over();
-  assert.ok(Math.abs(W2.reb() - 2 / 3) < .01, "the schedule alone would say 66%"); assert.ok(Math.abs(W2.rebOf(2, 9) - .75) < .01, "the saved record wins: never backwards");
-  assert.equal(W2.rebOf(12, 9), W2.reb(), "a tower without a record follows the schedule");
+  const store = memStore(), clock = { t: at(31, 30), p: 1000 }, W = world("night", clock, tonight(), false, store); W.api.view(true); W.over();
+  const saved = JSON.parse(store.raw("caldera.battle.state")); assert.equal(saved.v, 1); assert.equal(saved.night, "2026-11-07"); assert.ok(saved.bld["@a|1"], "a's hit tower is on record: " + JSON.stringify(saved.bld));
+  assert.ok(Math.abs(saved.bld["@a|1"].f - .75) < .01 && saved.bld["@a|1"].d === 1, "75% rebuilt at 07:30, full damage held");
+  // the same page reloads with the clock half an hour earlier (a wrong clock): the tower keeps its 75%, the schedule says 50%
+  const clock2 = { t: at(31), p: 1000 }, W2 = world("night", clock2, tonight(), false, store); W2.api.view(true); W2.over();
+  assert.ok(Math.abs(W2.reb() - .5) < .01, "the schedule alone would say 50%"); assert.ok(Math.abs(W2.rebOf(4, 9) - .75) < .01, "the saved record wins: never backwards");
+  assert.equal(W2.rebOf(2, 9), W2.reb(), "a tower without a record follows the schedule");
   // a different night in the store: ignored, replaced by tonight's record on the next write
   store.setItem("caldera.battle.state", JSON.stringify({ v: 1, night: "2026-10-01", at: 1, bld: { "@a|0": { d: 1, f: 1 } } }));
-  const W3 = world("night", { t: at(8), p: 1000 }, data(), false, store); W3.api.view(true); W3.over(); assert.ok(Math.abs(W3.rebOf(2, 9) - 2 / 3) < .01, "another night's record does not apply");
-  assert.equal(JSON.parse(store.raw("caldera.battle.state")).night, "2026-11-06", "tonight's record replaced it");
-  const W4 = world("night", { t: at(8), p: 1000 }, data(), false, memStore(true)); W4.api.view(true); W4.over(); assert.ok(Math.abs(W4.rebOf(2, 9) - 2 / 3) < .01, "a store that throws leaves the schedule in charge");
+  const W3 = world("night", { t: at(31), p: 1000 }, tonight(), false, store); W3.api.view(true); W3.over(); assert.ok(Math.abs(W3.rebOf(4, 9) - .5) < .01, "another night's record does not apply");
+  assert.equal(JSON.parse(store.raw("caldera.battle.state")).night, "2026-11-07", "tonight's record replaced it");
+  const W4 = world("night", { t: at(31), p: 1000 }, tonight(), false, memStore(true)); W4.api.view(true); W4.over(); assert.ok(Math.abs(W4.rebOf(4, 9) - .5) < .01, "a store that throws leaves the schedule in charge");
 });
 
 // ---------------------------------------------------------------- 11-13: sizes, physics rows, fire and smoke
@@ -332,12 +338,12 @@ const data13 = () => ({ at: "x", night: "2026-11-07", t0: at(2), next: at(2) + 8
     ["@a", "@b", "tactical", .2, at(2, 3), 1, 0, 0, X({ u: 3.6e6, fi: .16, fu: 2.88e6, sp: 1 })], ["@a", "@b", "cruise", 0, at(2, 4), 0, 1, 0, X({ sh: 1, pot: 9e6 })]], prev: null });
 
 test("11-13: every missile that lands shows on its tower, however small; a miss comes down in the street; sizes look different; labels are in dollars", () => {
-  const clock = { t: at(16), p: 1000 }, Wd = world("day", clock, data13()); Wd.api.view(true); const P = Wd.plan();
+  const clock = { t: at(20, 0, 1), p: 1000 }, Wd = world("day", clock, live(data13())); Wd.api.view(true); const P = Wd.plan();
   assert.equal(P.n, 4); assert.deepEqual(P.shots.map((s) => s.sz), [.75, .95, 1.15, 1.4], "shell < rocket < tactical < cruise on the map");
   assert.deepEqual(P.shots.map((s) => s.usd), [21600, 82800, 6.48e6, 0]); assert.equal(P.shots[3].pot, 9e6);
   assert.ok(P.shots[1].to.miss && Math.abs(P.shots[1].to.y - (P.shots[1].b.p.y + 4)) <= 16 + 8 && Math.abs(P.shots[1].to.x - P.shots[1].b.p.x) <= 64 * .72 + 1, "22 m off: the rocket lands in the street next to its tower");
   assert.ok(!P.shots[0].to.miss && !P.shots[2].to.miss, "inside 10 m: on the roof");
-  clock.t = at(20, 0, 10); Wd.over();
+  clock.t = at(20, 0, 25); Wd.over();
   assert.ok(Wd.dmg(12, 9) >= Math.ceil(4 / (.58 * 60) * 24) / 24, "11-14: a $18k shell hit (0.1% of the 60 px tower) still takes 4 px off it, the shell's minimum (more once the tactical missile's 2.2-tile blast reaches it): " + Wd.dmg(12, 9));
   assert.equal(Wd.dmg(14, 9), 1, "a rocket (8 px) and a tactical missile (14 px) take the 30 px b2 down to its stump: " + Wd.dmg(14, 9));
   assert.ok(Wd.card("@b").includes("$6.6M of damage"), Wd.card("@b")); assert.ok(Wd.card("@a").includes("up to cruise missiles"));
@@ -347,7 +353,7 @@ test("11-13: every missile that lands shows on its tower, however small; a miss 
 });
 
 test("11-13: a hit tower burns: the fire adds damage as fi x (1 - e^(-t/1h)), flames die down, smoke thins, the cache redraws as it burns, and the morning only smoulders", () => {
-  const clock = { t: at(20, 0, 10), p: 1000 }, Wd = world("night", clock, data13(), false, memStore(), 300); Wd.api.view(true); Wd.over();   // b2 300 px tall (b1 600, still the taller) so the blasts (11-14 minimums: rocket 10%, tactical 22% of the height) leave room for the fire
+  const clock = { t: at(20, 0, 25), p: 1000 }, Wd = world("night", clock, live(data13()), false, memStore(), 300); Wd.api.view(true); Wd.over();   // b2 300 px tall (b1 600, still the taller) so the blasts (11-14 minimums: rocket 10%, tactical 22% of the height) leave room for the fire
   const a0 = Wd.dmg(14, 9); clock.t = at(21, 30); const d0 = Wd.draws(); Wd.over(); const a1 = Wd.dmg(14, 9);
   assert.ok(a1 > a0, `the fire keeps eating the tower: ${a0} -> ${a1}`); assert.ok(Wd.draws() > d0, "the burn redraws the buildings");
   const vr = 30 / (.58 * 300), vt = 66 / (.58 * 300), want = vr + .0006 * (1 - Math.exp(-1.5)) + vt + .16 * (1 - Math.exp(-1.5)); assert.ok(Math.abs(a1 - Math.ceil(want * 24) / 24) < 1e-9, "blast + fire so far, in 24ths: " + a1);
@@ -369,7 +375,7 @@ test("11-13 pure city: while the replay plays (PURE) the battle layer draws no t
   assert.ok(Wd.api.phase().hit, "the replay itself carries on (the control bar still reads the last hit)");
   Wd.setPure(false); step(hitShot.ri + 250); assert.ok(Wd.text() > 0, "the words come back when the replay ends"); Wd.api.stop();
   // the live countdown before the salvo is a numeral on the map too
-  const c2 = { t: at(19, 59, 58), p: 1000 }, Wc = world("night", c2, data()); Wc.api.view(true); Wc.over(); assert.equal(Wc.api.phase().seg, "countdown"); assert.ok(Wc.text() > 0, "the countdown draws");
+  const c2 = { t: at(20, 0, 13), p: 1000 }, Wc = world("night", c2, tonight()); Wc.api.view(true); Wc.over(); assert.equal(Wc.api.phase().seg, "countdown"); assert.ok(Wc.text() > 0, "the countdown draws");
   Wc.setPure(true); Wc.over(); assert.equal(Wc.text(), 0, "no countdown numeral or counts in the pure city");
 });
 
@@ -402,16 +408,16 @@ const data15 = () => ({ at: "x", night: "2026-11-15", t0: at(2), next: at(2) + 8
     ["@a", "@b", "shell", .00001, at(2, 3), 1, 0, 0, X({ u: 180, fi: .000002, fu: 36, sh: .99, pot: 18000, held: 17820 })], ["@b", "@a", "rocket", .02, at(2, 4), 0, 0, 0, X({ u: 360000, fi: .003, fu: 54000, sp: 1, sh: 0 })]], prev: null });
 
 test("11-15: every shielded shot lands: a step off its tower, a dome flash then a smaller impact, fire and smoke scaled to what got through; the replay bar reads the shield's cut; the pure city stays pure", () => {
-  const clock = { t: at(16), p: 10000 }, Wd = world("day", clock, data15()); Wd.api.view(true); const P = Wd.plan();
+  const clock = { t: at(16), p: 10000 }, D15 = data15(), Wd = world("day", clock, D15); clock.t = at(20, 0, 1); Wd.api.view(true, live(D15)); const P = Wd.plan();
   assert.equal(P.n, 4); assert.ok(P.shots.every((s) => s.f > 0 && s.b && s.usd > 0), "every missile lands on a building and costs dollars");
   const [cr, rk, sl, open] = P.shots;
   assert.ok(Math.abs(cr.cut - (.4 + .6 * Math.sqrt(.01))) < 1e-9 && open.cut === 1, "through the 99% dome a hit looks about half size; an open hit full size");
   assert.ok(cr.burn > 0 && cr.burn < open.burn && Math.abs(cr.burn - cr.cut) < 1e-9, "a spreading fire through the dome burns smaller than one on an open city");
   assert.ok(rk.to.miss, "a shielded near miss still comes down in the street beside the tower");
-  clock.t = at(20, 0, 10); Wd.over();
+  clock.t = at(20, 0, 25); Wd.over();
   assert.ok(Wd.dmg(12, 9) >= 1 / 24, "the dome-cut cruise hit takes a visible step off b1"); assert.ok(Wd.dmg(14, 9) >= 1 / 24, "so does a $180 shell through the dome");
   // the replay: the bar reads the cut, never 'shield held'
-  Wd.api.view(true); Wd.over(); Wd.api.replay(); const R = Wd.rep().R, step = (ms) => { clock.p = 10000 + ms; Wd.bcam(); Wd.over(); };
+  clock.t = at(16); Wd.api.view(true, D15); Wd.over(); Wd.api.replay(); const R = Wd.rep().R, step = (ms) => { clock.p = 10000 + ms; Wd.bcam(); Wd.over(); };
   const lead = R.beats.find((b) => b.a === "@a").lead; step(lead.ri - 50); const p0 = Wd.bp(); step(lead.ri + 100);
   const h = Wd.api.phase().hit; assert.ok(h && h.d === "@b" && h.shield === false && h.sh === .99 && h.usd > 0, JSON.stringify(h));
   // the impact under the dome: a shield flash plus a smaller impact than the same weapon on an open city
@@ -422,7 +428,7 @@ test("11-15: every shielded shot lands: a step off its tower, a dome flash then 
 
 // ---------------------------------------------------------------- 11-14: shrapnel, damage on every hit, desolation, the fall (Mike 11-14)
 test("11-14: every hit takes at least its size's minimum off the tower; L and XL blasts break the buildings around them as the ring reaches them", () => {
-  const Wd = world("day", { t: at(16), p: 1000 }, data13()); Wd.api.view(true); const P = Wd.plan(), A = Wd.art;
+  const Wd = world("day", { t: at(20, 0, 1), p: 1000 }, live(data13())); Wd.api.view(true); const P = Wd.plan(), A = Wd.art;
   [["shell", 4], ["rocket", 6], ["tactical", .22 * 60], ["cruise", .43 * 60]].forEach(([w, px]) => { const v = A.bVis({ b: { h: 60 }, w, f: .0001, cut: 1 }); assert.ok(Math.abs(v - px / (.58 * 60)) < 1e-9, `${w}: ${px} px of 60 (spec: max(px, % of the height))`); });
   assert.ok(Math.abs(A.bVis({ b: { h: 40 }, w: "shell", f: 0, cut: .1 }) - 3 / (.58 * 40)) < 1e-9, "through a 99% dome: never under 3 px");
   assert.ok(A.BVMIN.shell < A.BVMIN.rocket && A.BVMIN.rocket < A.BVMIN.tactical && A.BVMIN.tactical < A.BVMIN.cruise, "bigger sizes take more");
@@ -430,14 +436,14 @@ test("11-14: every hit takes at least its size's minimum off the tower; L and XL
   assert.ok(A.bVis({ b: { h: 60 }, w: "cruise", f: 0, cut: .46 }) < A.bVis({ b: { h: 60 }, w: "cruise", f: 0, cut: 1 }), "what a shield let through looks smaller");
   assert.ok(!Object.values(P.hit["@b"] || {}).flat().some((q) => q.blocked), "a shot the dome held whole breaks on the dome, not the tower");
   // collateral: an open cruise hit on b2 reaches b1 two lots away after the ring's travel time
-  const d = data13(); d.shots = [["@a", "@b", "cruise", .3, at(2, 4), 1, 0, 0]]; const clock = { t: at(16), p: 1000 }, W2 = world("day", clock, d); W2.api.view(true); const P2 = W2.plan();
+  const d = data13(); d.shots = [["@a", "@b", "cruise", .3, at(2, 4), 1, 0, 0]]; const clock = { t: at(20, 0, 1), p: 1000 }, W2 = world("day", clock, live(d)); W2.api.view(true); const P2 = W2.plan();
   const v = P2.virt.find((o) => o.b && o.b.i === 12); assert.ok(v && v.v > .1 && v.dl > 0, "b1 is inside the cruise blast: " + (v && v.v));
-  const ia = P2.shots[0], S = W2.S(); clock.t = at(20, 0, 10); W2.over(); assert.ok(W2.dmg(12, 9) > 0, "b1 is broken too"); assert.ok(W2.dmg(14, 9) >= .3);
+  const ia = P2.shots[0], S = W2.S(); clock.t = at(20, 0, 25); W2.over(); assert.ok(W2.dmg(12, 9) > 0, "b1 is broken too"); assert.ok(W2.dmg(14, 9) >= .3);
   const c = stubCtx(); A.bBigFx(0, 0, 10, "cruise", "#3178C6"); A.bNukeFx(0, -40, 0, 120); A.bDrawParticles(c); assert.ok(c.__n.ops > 50, "fireball, rings, dust skirt and mushroom draw with finite geometry");
   assert.ok(W2.art.pool().length <= 2400, "inside the pool");
 });
 
-test("11-14: the fall: the city that took the most falls after the last strike, derezzes tower by tower and stays a grid to the end of the replay; live, the cranes bring it back by noon", () => {
+test("11-14: the fall: the city that took the most falls after the last strike, derezzes tower by tower and stays a grid to the end of the replay; live, the cranes bring it back by 08:00 PT", () => {
   const clock = { t: at(16), p: 10000 }, Wd = world("night", clock, data()); Wd.api.view(true); Wd.over(); Wd.api.replay(); const R = Wd.rep().R, P = Wd.rep().P, S = R.S, A = Wd.art;
   assert.equal(P.fall.key, "@b", "@a's six cannon hits on @b are the most dollars"); assert.equal(P.fall.items.filter((it) => it.t === "b").length, 2);
   const last = Math.max(...P.shots.map((s) => s.ri)); assert.ok(S.zf0 > last && S.zf > S.zf0 && S.wide > S.zf, "after every strike, before the wide shot");
@@ -455,10 +461,11 @@ test("11-14: the fall: the city that took the most falls after the last strike, 
   const fr = A.bFallFrame(P.fall, 900, 600); assert.ok(fr.z >= .45 && fr.z <= A.bPadZoom(900) * .9 + 1e-9 && Number.isFinite(fr.x) && Number.isFinite(fr.y));
   // reduced motion: still a fall, a cut to it
   const Rr = A.bBeats(P.shots, 0, true, A.bFallFrame(P.fall, 900, 600)); assert.ok(Rr.S.zf - Rr.S.zf0 <= 400 && Rr.S.wide > Rr.S.zf);
-  // live: the fall comes after the salvo's last hit, holds through the night, and the cranes bring the lots back by noon
-  const lc = { t: at(16), p: 1 }, L = world("day", lc, data()); L.api.view(true); const LP = L.plan(); assert.equal(LP.fall.key, "@b");
-  lc.t = LP.S.zf + 6000; L.over(); assert.equal(L.art.bRaze(12, 9), 1, "live: @b falls tonight"); lc.t = at(23, 50); L.over(); assert.ok(L.dmg(12, 9) > 0);
-  lc.t = at(12) + 864e5 - 60e3; L.over(); assert.ok(L.rebOf(12, 9) > .9, "nearly whole by noon"); lc.t = at(12) + 864e5 + 1000; L.over(); assert.equal(L.art.bRaze(12, 9), 0, "and whole after");
+  // live: a city falls only when the hub names it (every shot of the night has flown), after the last hit; the cranes bring the lots back by 08:00
+  const part = tonight(); part.fallen = null; const L0 = world("night", { t: at(21), p: 1 }, part); L0.api.view(true); assert.equal(L0.plan().fall, null, "no fallen city before the hub names it");
+  const full = tonight(); full.fallen = "@b"; const lc = { t: at(28, 1), p: 1 }, L = world("night", lc, full); L.api.view(true); const LP = L.plan(); assert.equal(LP.fall.key, "@b");
+  lc.t = LP.S.zf + 6000; L.over(); assert.equal(L.art.bRaze(12, 9), 1, "live: @b fell tonight"); lc.t = at(29, 50); L.over(); assert.ok(L.dmg(12, 9) > 0);
+  lc.t = at(32) - 60e3; L.over(); assert.ok(L.rebOf(12, 9) > .9, "nearly whole by 08:00"); lc.t = at(32) + 1000; L.over(); assert.equal(L.art.bRaze(12, 9), 0, "and whole after");
 });
 
 /** a context that records what it is asked to draw (stroke widths, drawImage alphas, fillRect widths) */
@@ -777,25 +784,14 @@ test("BATTLE.md U1/U7/U8: no camera lift, the hit at 54% (50% under 700 px); pha
   assert.equal(Wd.api.canPic(), "off", "a page that cannot save a file: no row"); assert.equal(Wd.api.savePic(), false); Wd.api.stop();
 });
 
-test("Replay plays the newest night, the one the Last night card shows (GE 11-24 data fault)", () => {
-  const f = new Function("BDATA", "bPick", CITY_JS.match(/function bNewest\(noon\)\{[^\n]*\}/)[0] + "; return bNewest(0);");
-  const pick = () => ({ key: "old" });
-  assert.equal(f({ t0: 5, night: "2026-11-24", shots: [{ a: 1 }] }, pick).key, "2026-11-24");
-  assert.equal(f({ t0: 5, night: "2026-11-24", shots: [] }, pick).key, "old");
+test("Replay plays the newest finished night, the one the Last night card shows (GE 11-24 data fault); while tonight's battle runs, the night before it", () => {
+  const f = (D) => new Function("BDATA", CITY_JS.match(/function bNewest\(\)\{[^\n]*\}/)[0] + "; return bNewest();")(D), prev = { t0: 1, night: "2026-11-23", shots: [1] };
+  assert.equal(f({ t0: 5, night: "2026-11-24", live: 0, shots: [{ a: 1 }], prev }).key, "2026-11-24");
+  assert.equal(f({ t0: 5, night: "2026-11-24", live: 0, shots: [], prev }).key, "2026-11-23");
+  assert.equal(f({ t0: 5, night: "2026-11-24", live: 1, shots: [{ a: 1 }], prev }).key, "2026-11-23", "tonight's part result is never the replay");
+  assert.equal(f({ t0: 5, night: "2026-11-24", live: 1, shots: [], prev: null }), null);
   assert.match(CITY_JS, /src0=demo\?null:bNewest\(/);
   assert.match(CITY_JS, /P\.night=demo\?'demo':\(src0&&src0\.key\)/);
-});
-
-test("bPick: the battle at 20:00 PT (2026-11-25 on) fires live at the Pacific 20:00; the 02:00 PT nights before keep their day; the switch evening takes the newest", () => {
-  const src = CITY_JS.match(/function bPick\(noon\)\{[^\n]*\n[^\n]*\}/)[0], pick = (D, noon) => new Function("BDATA", "BDAY", src + "; return bPick(" + noon + ");")(D, 864e5);
-  const noonPT = d => Date.parse(d + "T20:00:00Z");   // 12:00 PST
-  const n24 = { night: "2026-11-24", t0: Date.parse("2026-11-24T10:00:00Z"), shots: [] }, n25 = { night: "2026-11-25", t0: Date.parse("2026-11-25T04:00:00Z"), shots: [] };
-  assert.equal(pick({ ...n24, prev: null }, noonPT("2026-11-24")).key, "2026-11-24", "02:00 PT night: the same day's 20:00");
-  assert.equal(pick({ ...n25, prev: n24 }, noonPT("2026-11-24")).key, "2026-11-25", "the switch evening: the newest");
-  assert.equal(pick({ ...n25, prev: n24 }, noonPT("2026-11-25")), null, "the next day: nothing until tonight's night is resolved");
-  const n26 = { night: "2026-11-26", t0: Date.parse("2026-11-26T04:00:00Z"), shots: [] };
-  assert.equal(pick({ ...n26, prev: n25 }, noonPT("2026-11-25")).key, "2026-11-26", "20:00 PT battle: fires at the Pacific 20:00 that evening");
-  assert.equal(pick({ ...n26, prev: n25 }, Date.parse("2026-11-26T11:00:00Z")).key, "2026-11-26", "Berlin (noon 11:00 UTC): the next day's 20:00");
 });
 
 test("impact camera (Mike 11-26: 'the map jumps' at the hit, 'view right at the moment before impact'): settled before the lead impact, still through the hit, no jump frame to frame", () => {

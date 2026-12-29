@@ -38,14 +38,14 @@ function gLang(g){if(g.lang)return g.lang;var best=null;(g.n.ds||[]).forEach(fun
   g.lang=best&&LANG[best.language]||'#8A8A93';return g.lang}
 function gRgba(hx,a){var n=parseInt(hx.slice(1),16);return 'rgba('+(n>>16)+','+(n>>8&255)+','+(n&255)+','+a+')'}
 /** the plot at the replay cursor: side, lot codes, which lots changed inside the window so far, whether the ring moved */
-function gState(g){var v=g.v,T0=GCUR;if(!v)return {side:g.side0,codes:[],fresh:{},ring:false,survey:false,prog:-1};
+function gState(g){var v=g.v,T0=DYF?DYF.t:GCUR;if(!v)return {side:g.side0,codes:[],fresh:{},ring:false,survey:false,prog:-1};
   var side,codes,fresh={},ring=false;
-  if(GV==='now'||T0==null){side=v.k;codes=String(v.l).split('').map(Number);if(GV!=='now')(v.g||[]).forEach(function(e){if(e[1]<0)ring=true;else fresh[e[1]]=1})}
+  if(!DYF&&(GV==='now'||T0==null)){side=v.k;codes=String(v.l).split('').map(Number);if(GV!=='now')(v.g||[]).forEach(function(e){if(e[1]<0)ring=true;else fresh[e[1]]=1})}
   else{side=v.k0;codes=String(v.l0).split('').map(Number);(v.g||[]).forEach(function(e){if(e[0]>T0)return;if(e[1]<0){side=e[2];ring=true}else{codes[e[1]]=e[2];fresh[e[1]]=1}})}
   side=Math.max(2,Math.min(g.K-2,side));var n=side*side;while(codes.length<n)codes.push(0);
   var r=side-1,outer=0,built=0;for(var o=0;o<2*r+1;o++){outer++;if(codes[r*r+o]>=4)built++}
   return {side:side,codes:codes,fresh:fresh,ring:ring,survey:built/Math.max(1,outer)>=.6,prog:codes.findIndex(function(x){return x>=1&&x<=3})}}
-function gRefresh(){for(var k in GM){var g=GM[k];g.v=GDATA&&GDATA.members[k]||null;g.cs=gState(g)}}
+function gRefresh(){for(var k in GM){var g=GM[k];g.v=GDATA&&GDATA.members[k]||null;if(DYF)g.v=dyFilmV(k,g.v);g.cs=gState(g)}}
 function gWin(){return GV!=='now'}
 function gHc(g){return g.v&&g.v.st?g.v.st.hc:0}
 function gDirt(){return sky==='night'||sky==='evening'?['#3A2E22','#2B2219','#5A5D66']:['#8A6A4A','#6E5238','#C9C4B8']}
@@ -152,7 +152,7 @@ function gBanner(c,at,L,u0,text){var font='700 4.6px IBM Plex Sans,Arial,sans-se
   yLn(c,Z(pa,0),Z(pa,15),.9,pc);yLn(c,Z(pb,0),Z(pb,15),.9,pc);poly(c,[Z(pa,8.5),Z(pb,8.5),Z(pb,15),Z(pa,15)],'#8B6CF6');
   var fs=Math.min(1,Math.max(.2,(dx-3)/Math.max(1,tw)));c.save();c.transform(1,sk,0,1,pa.x,pa.y-10.1);c.scale(fs,1);c.fillStyle='#fff';c.font=font;c.textAlign='left';c.textBaseline='alphabetic';c.fillText(text,Math.max(1.5,(dx/fs-tw)/2),0);c.restore()}
 // ---------------------------------------------------------------- the daily drop: a manifest of parametric animations
-function gPhaseOk(t){if(!t)return true;var h=new Date().getHours()+new Date().getMinutes()/60;if(t==='dawn')return true;if(t==='dusk')return true;var m=/^(\d\d):(\d\d)$/.exec(t);return !m||h>=+m[1]+(+m[2])/60}
+function gPhaseOk(t){if(!t)return true;var h=WORLD?dyPT(dyNow()):new Date().getHours()+new Date().getMinutes()/60;if(t==='dawn')return true;if(t==='dusk')return true;var m=/^(\d\d):(\d\d)$/.exec(t);return !m||h>=+m[1]+(+m[2])/60}
 function gNight(){return sky==='night'||sky==='evening'||sky==='dusk'}
 function growDrops(c,tn){if(!GDROP||!GDROP.drops||reduce&&!GDROP.drops.length)return;var W0=iso(0,H),W1=iso(W,0),Hy=iso(W,H);
   GDROP.drops.forEach(function(d,ix){if(!gPhaseOk(d.t))return;var g=d.at?GM[d.at]:null;

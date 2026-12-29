@@ -12,7 +12,7 @@
  */
 export const DYN_JS = String.raw`
 // ---------------------------------------------------------------- the world's day (cal-product-world-dynamic-v1)
-var DYK={TW:16,TH:8,FL:4.8,FLOORS:[0,1,3,5,8,11],TIERS:[null,[[.17,1]],[[.14,3]],[[.12,3],[.22,2]],[[.10,3],[.18,5]],[[.10,3],[.18,5],[.29,3]]],LV:[0,0,0,1,2,3,4,5],LAT:37.77,LON:-122.42,SPAN:40*60000};
+var DYK={TW:16,TH:8,FL:4.8,FLOORS:[0,1,3,5,8,11],TIERS:[null,[[.17,1]],[[.14,3]],[[.12,3],[.22,2]],[[.10,3],[.18,5]],[[.10,3],[.18,5],[.29,3]]],LV:[0,0,0,1,2,3,4,5],LAT:37.77,LON:-122.42};
 var DYRISE=null,DYANY=false,DYP=null,DYPK=-1,DYCOARSE=false,DYSLOW=false,DYFX=[0,0];
 try{DYCOARSE=matchMedia('(pointer: coarse)').matches}catch(err){}
 function dyOn(){return !!(typeof WORLD!=='undefined'&&WORLD&&GROW&&GV==='now'&&!BON&&sky!=='grid')}
@@ -27,7 +27,7 @@ function dySun(ms){var d=new Date(ms),doy=(Date.UTC(d.getUTCFullYear(),d.getUTCM
   var decl=-23.44*Math.cos(2*Math.PI*(doy+10)/365)*R,H=(15*(utc+DYK.LON/15-12))*R;return Math.asin(Math.sin(DYK.LAT*R)*Math.sin(decl)+Math.cos(DYK.LAT*R)*Math.cos(decl)*Math.cos(H))/R}
 function dyDay(ms){var t=Math.max(0,Math.min(1,(dySun(ms)+6)/12));return t*t*(3-2*t)}
 // every colour for one sky state; rebuilt when day moves 0.02 or more
-function dyPal(){var day=dyDay(Date.now()),k=Math.round(day*50);if(DYP&&k===DYPK)return DYP;DYPK=k;day=k/50;var m=function(n,d){return dyMix(n,d,day)};
+function dyPal(){var day=dyDay(dyNow()),k=Math.round(day*50);if(DYP&&k===DYPK)return DYP;DYPK=k;day=k/50;var m=function(n,d){return dyMix(n,d,day)};
   var P2={day:day,night:1-day,plotLine:m('#1E2835','#40535F'),fresh:m('#3A4350','#8793A3'),post:m('#3A4553','#6F7C8A'),lane:m('#2B323D','#5A6572'),treeHi:m('#17403A','#31806A'),winOff:m('#0D1219','#2B3947'),winOn:'#FFD68A',winCool:'#A9E4FF',body:[]};
   [['#19202C','#6B7C8F'],['#1D202B','#7B8092'],['#16242A','#5C8086']].forEach(function(t){var c=m(t[0],t[1]);P2.body.push({top:dyShade(c,1.22),left:dyShade(c,.72),right:c})});
   return DYP=P2}
@@ -77,25 +77,50 @@ function dyScaffold(c,b,zA,zB,lod,px){var i0=.05,x0=b.x+i0,y0=b.y+i0,x1=b.x+1-i0
   if(lod){var cx0=b.x+.5,cy0=b.y+.5,mx=dyX(cx0,cy0),my=dyY(cx0,cy0,zB);c.moveTo(mx,my);c.lineTo(mx,my-11);c.moveTo(dyX(cx0-.3,cy0),dyY(cx0-.3,cy0,zB+9));c.lineTo(dyX(cx0+.7,cy0),dyY(cx0+.7,cy0,zB+9));
     c.moveTo(dyX(cx0+.55,cy0),dyY(cx0+.55,cy0,zB+9));c.lineTo(dyX(cx0+.55,cy0),dyY(cx0+.55,cy0,zB+4))}
   c.stroke();c.globalAlpha=1}
-function dyRiseOf(seed){if(reduce||DYRISE==null)return 1;var t=(performance.now()-DYRISE-dyH(seed,5,5,5)*900)/1100;t=Math.max(0,Math.min(1,t));return 1-Math.pow(1-t,3)}
-function dyDirty(){return !reduce&&DYANY&&DYRISE!=null&&dyOn()&&performance.now()-DYRISE<2200}
+function dyRiseOf(seed,key,li){if(reduce)return 1;if(DYF){var gt=0;((DYF.m[key]||{}).g||[]).forEach(function(e2){if(e2[1]===li&&e2[0]<=DYF.t)gt=e2[0]});return gt?Math.min(1,(DYF.t-gt)/DYFR):1}if(DYRISE==null)return 1;var t=(performance.now()-DYRISE-dyH(seed,5,5,5)*900)/1100;t=Math.max(0,Math.min(1,t));return 1-Math.pow(1-t,3)}
+function dyDirty(){if(DYF)return DYF.rise;return !reduce&&DYANY&&DYRISE!=null&&dyOn()&&performance.now()-DYRISE<2200}
 function dyCode(s,li){return +(String(s||'')[li]||0)}
-function dyDmg(v,li){var d=v&&v.dmg;if(!d)return 0;for(var i=0;i<d.length;i++)if(d[i][0]===li)return +d[i][1]||0;return 0}
+/** the damage on a lot now: in the battle film each hit counts from its landing and the cranes take it down from 06:00 to 08:00 PT;
+ *  live, the hub sends what is left, and at 08:00 PT everything stands */
+function dyDmg(v,li){var d=v&&v.dmg;if(!d)return 0;var n=DYF?DYF.night:GDATA&&GDATA.night,now=dyNow(),f=1;if(n&&n.whole){if(now>=n.whole)return 0;if(DYF&&n.dawn&&now>n.dawn)f=(n.whole-now)/(n.whole-n.dawn)}
+  for(var i=0;i<d.length;i++)if(d[i][0]===li)return DYF&&d[i][2]!=null&&(now-n.at)/1000<dyShotAt([d[i][2]])+DYFLY?0:(+d[i][1]||0)*f;return 0}
 function dySeen(key){var S=window.CALDERA_SEEN;return S&&S.l&&typeof S.l[key]==='string'?S.l[key]:null}
 // one lot on the Now view; called by growObject in the renderer's depth order
-function dyLot(c,g,key,li,cd,p,col){var v=g.v||{},L=DYK.LV,c0=dyCode(v.l0,li),lvl=L[cd]||0,lvl0,seed=hash(key)+li*7,sn=dySeen(key),P2=dyPal();
+function dyLot(c,g,key,li,cd,p,col){var v=g.v||{},L=DYK.LV,c0=dyCode(v.l0,li),lvl=L[cd]||0,lvl0,seed=hash(key)+li*7,sn=DYF?null:dySeen(key),P2=dyPal();
   if(c0>cd)c0=cd;lvl0=L[c0]||0;var grew=cd>c0,gold=!grew&&sn!=null&&dyCode(sn,li)<cd,lod=LODN,px=1/(2*Math.max(cam.z,.05));
-  if(grew){DYANY=true;if(DYRISE==null)DYRISE=performance.now()}
+  if(grew&&!DYF){DYANY=true;if(DYRISE==null)DYRISE=performance.now()}
   if(cd>=1&&cd<=2){var vv=gVar(key,li),k2='gl|'+cd+'|'+col+'|0|'+(seed%3);hiDraw(c,k2,92,70,46,40,p.x,p.y,function(cc){lotHi(cc,0,0,{variant:vv,col:col,seed:seed%3,litp:0,dim:false,stage:cd,crew:false,turbine:false})})}
-  var b={x:-.5,y:-.5,lvl:lvl,lvl0:lvl0,gold:gold,seed:seed,hue:col,lit:Math.max(0,Math.min(1,+v.wk||0)),dmg:dyDmg(v,li)},rise=grew&&lvl>lvl0?dyRiseOf(seed):1;
+  var b={x:-.5,y:-.5,lvl:lvl,lvl0:lvl0,gold:gold,seed:seed,hue:col,lit:Math.max(0,Math.min(1,+v.wk||0)),dmg:dyDmg(v,li)},rise=grew&&lvl>lvl0?dyRiseOf(seed,key,li):1;
   c.save();c.translate(p.x,p.y);c.scale(2,2);dyBuilding(c,b,P2,lod,px,rise);
   if(grew&&lvl===lvl0)dyScaffold(c,{x:-.5,y:-.5},DYK.FLOORS[lvl]*DYK.FL,DYK.FLOORS[lvl]*DYK.FL+DYK.FL,lod,px);   // a lot that moved on today without new floors (zoned, graded): a low scaffold and the crane
   c.restore();
   var top=p.y-DYK.FLOORS[lvl]*DYK.FL*2,rep=g.n&&g.n.rep;if(rep)hits.push({block:rep,x0:p.x-TW*.4,x1:p.x+TW*.4,y0:Math.min(top,p.y-10)-6,y1:p.y+TH*.45})}
-// the latest night's battles: shown from 20:00 PT that night until the next battle starts, fading to 40% by evening
-function dyBattles(){var d=GDATA||{},n=d.night,bs=d.battles;if(!n||!n.at||!bs||!bs.length)return null;var now=Date.now(),age=now-n.at;
-  if(age<0||age>26*36e5)return null;var h=dyPT(now);if(age>4*36e5&&h>=20&&h<21)return null;   // tonight's battle is on and not in the data yet
-  var live=age<DYK.SPAN;return {list:bs,live:live,p:live?age/DYK.SPAN:1,alpha:live?1:1-.6*Math.max(0,Math.min(1,(age-DYK.SPAN)/(23*36e5)))}}
+// the latest night's battles: shown from 20:00 PT that night until the next battle starts, full through the night, fading to 40%
+// by the next evening. p = seconds after 20:00 PT; live = shots of the newest wave are in the air (cal-day-night-v1)
+function dyBattles(){var d=DYF||GDATA||{},n=d.night,bs=d.battles;if(!n||!n.at||!bs||!bs.length)return null;var now=dyNow(),age=now-n.at,whole=n.whole||n.at+12*36e5;
+  if(age<0||now>=whole+12*36e5)return null;   // the next battle is on
+  var p=age/1000,live=bs.some(function(b){return (b.shots||[]).some(function(x){var q=p-dyShotAt(x);return q<4&&q>-90||DYF})});return {list:bs,live:live,night:now<whole,p:p,alpha:now<whole?1:1-.6*Math.max(0,Math.min(1,(now-whole)/(12*36e5)))}}
+/** the hub's time (a wrong device clock is corrected by the battle data, citybattle.ts bWall) */
+function dyNow(){return DYF?DYF.t:typeof bWall==='function'?bWall():Date.now()}
+// ---------------------------------------------------------------- the time-lapse (cal-day-night-v1): one half of the day at film speed.
+// DYF.t is the city's clock (epoch ms) and every picture is drawn from it: the sky, the lots as they were at that minute (the
+// hub's build log), the pairs' shots at their launch times. Only cities with real events in the half change; the rest stand still.
+var DYF=null,DYFR=108e4,DYFLY=1300,DYFS='';
+/** a shot's second in the film: a wave leaves over some minutes of film time, so single shots can be seen */
+function dyShotAt(x){var w=Math.floor(x[0]/7200)*7200;return DYF?w+Math.min(3000,(x[0]-w)*60):x[0]+15}   // live: 15 s after the wave time, like the Battle view, so the page has the shots before they fly
+function dyFilmV(key,v){if(!v)return v;var f=DYF.m[key],o={};for(var k in v)o[k]=v[k];var side=f?f.k:v.k,lots=f?f.l:v.l,c=0;((f&&f.c)||[]).forEach(function(x){if(x[0]<=DYF.t)c+=x[1]});
+  o.k0=side;o.l0=lots;o.g=f&&f.g||[];o.w={c:c};o.ag=null;o.dmg=DYF.dmg&&DYF.dmg[key]||null;return o}
+function dyFilmAt(t){if(!DYF)return;DYF.t=t;var s='',rise=false,p=DYF.night?(t-DYF.night.at)/1000:0;
+  for(var k in DYF.m){var f=DYF.m[k],n=0,c=0;(f.g||[]).forEach(function(e2){if(e2[0]<=t){n++;if(t-e2[0]<DYFR)rise=true}});(f.c||[]).forEach(function(x){if(x[0]<=t)c++});s+=n+'.'+c+','}
+  if(DYF.dmg)for(var h in DYF.dmg)DYF.dmg[h].forEach(function(d){if(p>=dyShotAt([d[2]])+DYFLY)s+='x'});
+  if(DYF.night&&t>DYF.night.dawn)s+='|'+Math.floor((t-DYF.night.dawn)/9e5);
+  DYF.rise=rise;var k0=DYPK;if(typeof applySky==='function')applySky();dyPal();if(s!==DYFS){DYFS=s;gRefresh();dirty=true}if(DYPK!==k0||reduce)dirty=true;if(reduce)draw()}
+window.CALDERA_FILM={
+  /** f: {k:'build'|'battle',from,to,m:{'@h':{k,l,g,c}},night,battles,dmg}; false when this view cannot play it (Battle, Day, Week, Month, the neon grid) */
+  start:function(f){if(!dyOn())return false;DYF={k:f.k,t:f.from,m:f.m||{},night:f.night||null,battles:f.battles||[],dmg:f.dmg||null,rise:false};DYFS='';gRefresh();dyFilmAt(f.from);draw();return true},
+  at:function(t){dyFilmAt(+t);return !!DYF},
+  stop:function(){if(!DYF)return;DYF=null;DYFS='';gRefresh();applySky();dyPal();draw()},
+  on:function(){return !!DYF},can:function(){return dyOn()},slow:function(){return DYSLOW}}
 function dyRole(key){var B=dyBattles();if(!B)return null;for(var i=0;i<B.list.length;i++){if(B.list[i].a===key)return 'a';if(B.list[i].d===key)return 'd'}return null}
 // a member's block edge in its state colour and four corner lamps in the city's hue (ground layer)
 function dyPlot(c,key,g,pts,col){var me=typeof worldMe==='function'&&worldMe()===key,r=me?null:dyRole(key),edge=me?'#8B6CF6':r==='a'?'#FF6A3D':r==='d'?'#58B4FF':null,P2=dyPal();
@@ -118,7 +143,7 @@ function dyOver(){if(!dyOn())return;var c=cx,tn=performance.now(),t0=tn,P2=dyPal
   for(var key in GM){var g=GM[key];if(!g.b||!g.v)continue;var v=g.v,mid=dyMid(g);if(!seen(mid.x,mid.y,260))continue;var s=g.cs||gState(g),col=gLang(g);
     // steam over the tallest buildings: 1 to 3 stacks from today's commits; dark smoke over lots still damaged
     var wc=v.w&&v.w.c||0,ns=wc<=0?0:wc<=5?1:wc<=20?2:3,stacks=dyTall(g,ns).map(function(x){return [x[0],x[1],0]});
-    (v.dmg||[]).forEach(function(d){var lv=DYK.LV[s.codes[d[0]]||0]||0;if(d[1]>.4&&lv)stacks.push([d[0],lv,1])});
+    (v.dmg||[]).forEach(function(d){var lv=DYK.LV[s.codes[d[0]]||0]||0;if(lv&&dyDmg(v,d[0])>.4)stacks.push([d[0],lv,1])});
     for(var si=0;si<stacks.length;si++){var st=stacks[si],tp=dyTop(g,st[0],st[1]),life=st[2]?3.6:3,every=st[2]?1.1:.75,np=Math.ceil(life/every),ph0=dyH(hash(key),st[0],si,4)*every;
       for(var pi=0;pi<(still?3:np)&&nPuff<capPuff;pi++){var a=still?(pi+1)/4:((ts+ph0+pi*every)%life)/life;nPuff++;var r=(2.8+a*7.2),zz=4+a*48;
         c.globalAlpha=(st[2]?.55:.42)*(1-a)*(a<.12?a/.12:1);c.fillStyle=st[2]?'#2A2C33':'#C9D3DE';c.beginPath();c.arc(tp.x+Math.sin(a*3+si)*4*a,tp.y-zz,r,0,6.2832);c.fill();
@@ -140,14 +165,14 @@ function dyOver(){if(!dyOn())return;var c=cx,tn=performance.now(),t0=tn,P2=dyPal
       dyHex(c,mid.x,hy+bob,r2);c.fillStyle='#0D1419';c.fill();c.strokeStyle='#3DF2FF';c.lineWidth=1.5*k;c.stroke();c.fillStyle='#3DF2FF';c.beginPath();c.arc(mid.x,hy+bob,r2*.3,0,6.2832);c.fill();
       c.font='600 '+(10*k)+'px IBM Plex Mono,ui-monospace,monospace';c.textAlign='left';c.textBaseline='middle';var lab=String(ag),tw=c.measureText(lab).width;c.fillStyle='rgba(13,20,25,.9)';c.fillRect(mid.x+r2+2*k,hy+bob-7*k,tw+6*k,14*k);c.fillStyle='#3DF2FF';c.fillText(lab,mid.x+r2+5*k,hy+bob+.5*k)}}
   // battle arcs between the two cities, the front, shots in flight during the live window, hit rings
-  var Bt=dyBattles();if(Bt){var now=Date.now();Bt.list.forEach(function(bt){var ga=GM[bt.a],gd=GM[bt.d];if(!ga||!gd||!ga.b||!gd.b)return;var A=dyMid(ga),D=dyMid(gd);A={x:A.x,y:A.y-30};D={x:D.x,y:D.y-30};
+  var Bt=dyBattles();if(Bt){Bt.list.forEach(function(bt){var ga=GM[bt.a],gd=GM[bt.d];if(!ga||!gd||!ga.b||!gd.b)return;var A=dyMid(ga),D=dyMid(gd);A={x:A.x,y:A.y-30};D={x:D.x,y:D.y-30};
       if(!seen(A.x,A.y,400)&&!seen(D.x,D.y,400))return;var shots=bt.shots||[],ha=bt.ha||0,hd=bt.hd||0;
-      if(Bt.live){var nA=0,nD=0,lA=0,lD=0;shots.forEach(function(x){if(x[1]>0){nA++;if(x[0]<=Bt.p)lA++}else{nD++;if(x[0]<=Bt.p)lD++}});ha=nA?Math.round(ha*lA/nA):0;hd=nD?Math.round(hd*lD/nD):0}
+      if(Bt.live){var nA=0,nD=0,lA=0,lD=0;shots.forEach(function(x){var in2=dyShotAt(x)+(DYF?DYFLY:0)<=Bt.p;if(x[1]>0){nA++;if(in2)lA++}else{nD++;if(in2)lD++}});ha=nA?Math.round(ha*lA/nA):0;hd=nD?Math.round(hd*lD/nD):0}
       var f=.5+.3*(ha-hd)/Math.max(ha+hd,3),drift=still?0:Bt.live?ts:ts/4,n=20,i,pp;
       c.globalAlpha=Bt.alpha;c.lineWidth=2*k;c.setLineDash([7*k,5*k]);
       c.strokeStyle='#FF6A3D';c.lineDashOffset=-drift*9*k;c.beginPath();for(i=0;i<=n;i++){pp=dyArcPt(A,D,f*i/n);i?c.lineTo(pp.x,pp.y):c.moveTo(pp.x,pp.y)}c.stroke();
       c.strokeStyle='#58B4FF';c.lineDashOffset=drift*9*k;c.beginPath();for(i=0;i<=n;i++){pp=dyArcPt(A,D,1-(1-f)*i/n);i?c.lineTo(pp.x,pp.y):c.moveTo(pp.x,pp.y)}c.stroke();c.setLineDash([]);
-      if(Bt.live&&!still){var fl=1.3/(DYK.SPAN/1000),ring=.6/(DYK.SPAN/1000),cap=ph?12:24,nf=0;shots.forEach(function(x){var age=Bt.p-x[0];if(age<0||age>fl+ring||nf>=cap)return;nf++;
+      if(Bt.live&&!still){var fl=DYF?DYFLY:1.3,ring=DYF?900:.6,cap=ph?12:24,nf=0;shots.forEach(function(x){var age=Bt.p-dyShotAt(x);if(age<0||age>fl+ring||nf>=cap)return;nf++;
           if(age<=fl){var u=age/fl,q=dyArcPt(A,D,x[1]>0?u:1-u);c.fillStyle=x[1]>0?'#FFB199':'#B5DBFF';c.beginPath();c.arc(q.x,q.y,2.4*k,0,6.2832);c.fill()}
           else{var e=(age-fl)/ring,at=x[1]>0?D:A;c.strokeStyle='rgba(255,255,255,'+(1-e)+')';c.lineWidth=1.5*k;c.beginPath();c.ellipse(at.x,at.y+30,(4+e*14)*k,(2+e*7)*k,0,0,6.2832);c.stroke()}})}
       pp=dyArcPt(A,D,f);c.fillStyle='#F2F2F5';c.beginPath();c.moveTo(pp.x,pp.y-6*k);c.lineTo(pp.x+4.5*k,pp.y);c.lineTo(pp.x,pp.y+6*k);c.lineTo(pp.x-4.5*k,pp.y);c.fill();
@@ -158,8 +183,8 @@ function dyOver(){if(!dyOn())return;var c=cx,tn=performance.now(),t0=tn,P2=dyPal
 function dyCard(key){if(!dyOn())return '';var g=GM[key];if(!g||!g.v)return '';var v=g.v,w=v.w||{},ag=v.ag,rows=[],pl=function(n,a,b){return n===1?a:b};
   if(w.c)rows.push(['Commits today',w.c]);if(w.z)rows.push(['Lots that broke ground',w.z]);if(w.up)rows.push(['Buildings that grew',w.up]);
   if(ag&&ag.n){var t=ag.t||{},sm=['build','defend','attack','orders'].filter(function(x){return t[x]}).map(function(x){return t[x]+' '+x}).join(', ');rows.push(['Agent moves today',ag.n+(sm?'<small class="dy-sm">'+e(sm)+'</small>':'')])}
-  var B=dyBattles();if(B)B.list.forEach(function(bt){if(bt.a!==key&&bt.d!==key)return;var me=bt.a===key,vs=me?bt.d:bt.a,h=dyPT(Date.now());
-    rows.push(['Battle '+(B.live||h>=20?'tonight':'last night')+' with '+e(vs),B.live?'live':(me?bt.ha:bt.hd)+' hits landed, '+(me?bt.hd:bt.ha)+' hits taken'])});
+  var B=dyBattles();if(B)B.list.forEach(function(bt){if(bt.a!==key&&bt.d!==key)return;var me=bt.a===key,vs=me?bt.d:bt.a;
+    rows.push(['Battle '+(B.night?'tonight':'last night')+' with '+e(vs),B.live&&!DYF?'live':(me?bt.ha:bt.hd)+' hits landed, '+(me?bt.hd:bt.ha)+' hits taken'])});
   if(typeof GL!=='undefined'&&GL[key]>0)rows.push(['People on their sites now','yes']);
   if(!rows.length)return '<div class="c-grow"><div class="row"><span>No public activity today.</span></div></div>';
   return '<div class="c-grow">'+rows.map(function(r){return '<div class="row"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'}).join('')+'</div>'}

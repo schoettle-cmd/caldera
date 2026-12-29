@@ -7,17 +7,17 @@
  * created that represent the people's GitHub. And then cranes appear, and they rebuild up the buildings ... the buildings
  * return to their original state."
  *
- * One daily salvo on the viewer's local clock: the night the hub resolved (20:00 Pacific since 2026-11-25; 02:00 Pacific before)
- * inside (noon - 16h, noon + 8h] (the first local 20:00 at or after the battle, hub armory.ts salvoAt) drops
- * from the sky at 12:00 and stacks on each city's ammo pad (one missile per shot), loads one by one into the launch center
- * through the afternoon, counts down and fires in one salvo at 20:00, the hits hold on the real repo towers until midnight,
- * and cranes with scaffolding rebuild them from 00:00 to 12:00, whole by noon. Replay (Mike 11-08: "zooms into the first
+ * One Pacific clock for every viewer (cal-day-night-v1, Mike 2026-12-29), taken from the hub (BDATA.clock, epoch ms; never the
+ * device's zone; bWall corrects a wrong device clock): by day the pads are empty and every city stands. From 20:00 PT the night
+ * flies in waves (20:00, 22:00, 00:00, 02:00, 04:00 PT): the hub hands out a shot at its launch time, it lands on the pad, loads,
+ * counts down and fires 15 s later; the hits hold on the real repo towers until 06:00 PT, and cranes with scaffolding rebuild
+ * them by 08:00 PT. Replay (Mike 11-08: "zooms into the first
  * strike ... we follow the missiles tracing into the damage ... the camera resets to the next city ... trailing smoke behind
  * each one of the individual missiles") is cinematic on a virtual clock: one strike beat per launching city (most missiles
  * first, raiders from the sea last, each beat under 10 s: the camera eases to the pad, the pod fires, the camera follows the
  * lead missile into the hit and holds), then a wide shot with every smoke ribbon, the cranes in time-lapse, and the camera
- * flies home; 35 to 100 s in all at 1x, about 60 s for the demo (2.5x slower than the first cut, Mike 11-08: "moves too fast"; 0.5x / 1x / 2x, pause, prev / next, and the viewer's own camera with Fit and Follow). 'demo' replays a sample battle between the biggest cities. State is derived from the clock and the shot list: a page opened at 16:00 shows the stacks half loaded, at
- * 21:00 the damage, at 09:00 the cranes three quarters done. Effects (puffs, flashes, debris) fire only for moments that pass
+ * flies home; 35 to 100 s in all at 1x, about 60 s for the demo (2.5x slower than the first cut, Mike 11-08: "moves too fast"; 0.5x / 1x / 2x, pause, prev / next, and the viewer's own camera with Fit and Follow). 'demo' replays a sample battle between the biggest cities. State is derived from the clock and the shot list: a page opened at
+ * 16:00 PT shows whole cities, at 21:00 PT the damage so far, at 07:00 PT the cranes half done. Effects (puffs, flashes, debris) fire only for moments that pass
  * while the page is watching. Moving layer: pads, stacks, drops, launchers, missiles, particles, smoke, badges, countdown.
  * Cache (drawObjects): a hit tower is drawn shorter with a ruined cap and scorch, redrawn only when its damage step changes.
  * Data: window.CALDERA_BATTLE (the hub's /v1/world/battle: shots of the last night, prev = the night before). The page drives
@@ -37,17 +37,23 @@ export const BATTLE_ART_JS = String.raw`
 var BIX=.894,BIY=.447;                                       // the iso left axis (unit vector on screen)
 function bLerp(a,b,f){return a+(b-a)*f}
 function bEase(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)}
-// ---- the schedule of one battle day. live: D is the viewer's local noon in ms; replay: D is the virtual start (0)
-var BHALF=432e5,BDAY=864e5;
-function bSchedule(D,live){if(live)return {D:D,live:true,drop:D+1500,dropStep:350,fall:4000,load0:D+9e5,load1:D+288e5-9e5,loadDur:1400,count:D+288e5-3000,salvo:D+288e5,ripple:70,hold:D+BHALF,end:D+BDAY};
+// ---- the schedule of one battle day. live: C is the hub's clock of the night (t0, waves, dawn, whole: epoch ms); replay: D is the virtual start (0)
+var BLEAD=15000;   // a shot fires this long after its wave time: the page has asked the hub for it by then
+/** the hub's time: the device's clock plus the measured difference (the page sets window.CALDERA_SKEW from /v1/world/clock) */
+function bWall(){return Date.now()+(typeof window!=='undefined'&&+window.CALDERA_SKEW||0)}
+function bSchedule(D,live){if(live)return {D:D.build,live:true,fall:4000,loadDur:1400,waves:D.waves,salvo:D.t0,hold:D.dawn,end:D.whole};
   return {D:D,live:false,drop:D+300,dropStep:230,fall:2600,load0:D+4300,load1:D+8600,loadDur:520,count:D+8900,salvo:D+11900,ripple:70,hold:D+17800,end:D+25800}}
 /** per-missile moments (k of n): the drop starts and lands, loading starts, the tube fires */
 function bDropAt(S,k){return S.drop+k*S.dropStep}
 function bLandAt(S,k){return bDropAt(S,k)+S.fall}
-function bLoadAt(S,k,n){return S.load0+(S.load1-S.load0)*(k+.5)/Math.max(1,n)}
-function bFireAt(S,k){return S.salvo+(k%12)*S.ripple+Math.floor(k/12)*2200}
-/** which segment the clock is in (for the chip): supply, loading, countdown, salvo, damage, rebuild, idle */
-function bSegment(S,now){if(now<S.drop)return 'idle';if(now<S.load0)return 'supply';if(now<S.count)return 'loading';if(now<S.salvo)return 'countdown';if(now<S.salvo+4000)return 'salvo';if(now<S.hold)return 'damage';if(now<S.end)return 'rebuild';return 'idle'}
+/** live: when shot kk of an attacker's wave fires (its launch time from the hub, the lead, then a ripple) */
+function bFireLive(at,kk){return at+BLEAD+(kk%12)*70+Math.floor(kk/12)*2200}
+/** which segment the replay clock is in (for the chip): supply, loading, countdown, salvo, damage, rebuild, idle */
+function bSegment(S,now){if(S.live)return bSegLive(S,now,null);if(now<S.drop)return 'idle';if(now<S.load0)return 'supply';if(now<S.count)return 'loading';if(now<S.salvo)return 'countdown';if(now<S.salvo+4000)return 'salvo';if(now<S.hold)return 'damage';if(now<S.end)return 'rebuild';return 'idle'}
+/** live: build day ('idle'), a wave with shots (loading, countdown, salvo), between waves ('damage'), 06:00 to 08:00 PT ('rebuild') */
+function bSegLive(S,now,shots){if(now<S.salvo||now>=S.end)return 'idle';if(now>=S.hold)return 'rebuild';var w=bWaveNow(S,now,shots);if(w!=null){var a=now-w-BLEAD;return a<-3000?'loading':a<0?'countdown':'salvo'}return 'damage'}
+/** the wave whose shots are on the pads or in the air at now, or null */
+function bWaveNow(S,now,shots){for(var i=0;i<S.waves.length;i++){var w=S.waves[i];if(now>=w&&now<w+BLEAD+9000&&(shots||[]).some(function(s){return s.at===w}))return w}return null}
 /** the damage one hit shows at now: full from its impact until the hold ends, then down to nothing by the end */
 function bHitDmg(S,f,impact,now){if(now<impact)return 0;if(now<S.hold)return f;if(now>=S.end)return 0;return f*(1-(now-S.hold)/(S.end-S.hold))}
 // ---- the ammo pad: a paved plot in front of the building site. Stack on the left half, launch center on the right
@@ -480,8 +486,8 @@ export const BATTLE_LOGIC_JS = String.raw`
 // dropping down and stacking as ammunition for each of those plots of land. Then one by one, the missiles move to their launch
 // centers. In three, two, one, the missiles launch all at the same time across the entire battle plane ... destroy certain
 // buildings that represent the people's GitHub ... cranes appear, and they rebuild ... the buildings return to their original
-// state." One daily salvo on the viewer's clock: supply drop at 12:00, loading through the afternoon, salvo at 20:00, the
-// damage holds to midnight, cranes rebuild from 00:00 to 12:00. Replay (Mike 11-08) is cinematic: one strike beat per city
+// state." One Pacific clock (cal-day-night-v1, top of this file): waves from 20:00 to 04:00 PT, the damage holds to
+// 06:00 PT, cranes rebuild from 06:00 to 08:00 PT. Replay (Mike 11-08) is cinematic: one strike beat per city
 // (most missiles first, raiders last), the camera zooms to the pad, follows the missiles into the hit, resets to the next
 // city; then a wide shot with every smoke ribbon, the cranes in time-lapse, and the map is handed back. 35 to 100 s at 1x.
 var BLOTS={},BON=false,BDATA=window.CALDERA_BATTLE||null,BL={damage:true,attacks:true,shields:true},BPLAN=null,BREP=null,BLAST=0,BQ=-1,BBLD={},BBAT={},BHITB={},BSZ={cruise:1.4,tactical:1.15,rocket:.95,shell:.75,orbital:1.3,beam:1.1,cannon:.95,catapult:.8},BWS={cruise:1.5,tactical:1,rocket:.6,shell:.3,orbital:1.3,beam:1,cannon:.7,catapult:.45},BWN={cruise:'cruise missiles',tactical:'tactical missiles',rocket:'rockets',shell:'shells',orbital:'orbital',beam:'beam',cannon:'cannon',catapult:'catapult'},BFQ=-1,BDOME={};
@@ -509,16 +515,11 @@ function bPlumeHi(c,x,y,inten,wind,seed){var tn=reduce?0:T,n=hn(),N=4+Math.round
 function bFlameHi(c,x,y,inten,seed){var tn=reduce?0:T;c.save();c.globalCompositeOperation='lighter';var gr=8+14*inten,g0=c.createRadialGradient(x,y-2,1,x,y-2,gr);g0.addColorStop(0,'rgba(255,170,60,'+(.34*inten+.06).toFixed(3)+')');g0.addColorStop(1,'rgba(255,90,20,0)');c.fillStyle=g0;c.beginPath();c.arc(x,y-2,gr,0,7);c.fill();
   for(var k=0;k<3;k++){var ph=tn/95+k*2.1+seed,hg=(4+10*inten)*(.72+.28*Math.sin(ph)),px=x+(k-1)*(2.4+2.6*inten)+Math.sin(ph*.7)*.8,rw=1.6+2*inten,g=c.createLinearGradient(px,y+1,px,y-hg);g.addColorStop(0,'rgba(255,244,200,.95)');g.addColorStop(.45,'rgba(255,160,50,.85)');g.addColorStop(1,'rgba(210,60,20,0)');c.fillStyle=g;c.beginPath();c.moveTo(px-rw,y+1);c.quadraticCurveTo(px-rw*.9,y-hg*.5,px+Math.sin(ph)*1.2,y-hg);c.quadraticCurveTo(px+rw*.9,y-hg*.5,px+rw,y+1);c.closePath();c.fill()}c.restore()}
 var BSPD=1;   // the speed the next replay starts at (the page remembers the viewer's choice and sets it)
-function bNow(){return BREP?(BREP.pauseAt!=null?BREP.vt:BREP.esp?BREP.vt+(performance.now()-BREP.pt)*BREP.esp:bVirt(BREP.vt,BREP.pt,BREP.sp,performance.now())):Date.now()}   // esp: the strike card's 1.2 s floor on its hold at 2x (citycard.ts)
+function bNow(){return BREP?(BREP.pauseAt!=null?BREP.vt:BREP.esp?BREP.vt+(performance.now()-BREP.pt)*BREP.esp:bVirt(BREP.vt,BREP.pt,BREP.sp,performance.now())):bWall()}   // esp: the strike card's 1.2 s floor on its hold at 2x (citycard.ts)
 function bS(){return BREP?BREP.R.S:BPLAN?BPLAN.S:null}
 function bRedraw(){if(reduce)setTimeout(draw,0);else draw()}
-function bNoonOf(t){var d=new Date(t);d.setHours(12,0,0,0);return d.getTime()}
-/** the night the hub resolved inside (noon - 16h, noon + 8h]: the night whose first local 20:00 at or after the battle is this
- *  day's 20:00 (the battle moved to 20:00 PT on 2026-11-25; a 02:00 PT battle still falls in the window). It drops at that noon
- *  (or as soon as it is resolved), fires at 20:00 and is rebuilt the next morning. Two nights in one window (the switch
- *  evening, 11-24 PT): the newest */
-function bPick(noon){var c=[];if(BDATA&&BDATA.t0!=null)c.push({t0:BDATA.t0,shots:BDATA.shots||[],key:BDATA.night||'',fallen:BDATA.fallen||null});if(BDATA&&BDATA.prev&&BDATA.prev.t0!=null)c.push({t0:BDATA.prev.t0,shots:BDATA.prev.shots||[],key:BDATA.prev.night||'p',fallen:BDATA.prev.fallen||null});
-  for(var i=0;i<c.length;i++)if(c[i].t0>noon+8*36e5-BDAY&&c[i].t0<=noon+8*36e5)return c[i];return null}
+/** the clock of the night the data holds; data without one (tests, an old answer): one wave at t0, whole 12 hours later */
+function bClockOf(){var d=BDATA;if(!d||d.t0==null)return null;return d.clock||{build:d.t0-432e5,t0:d.t0,waves:[d.t0],dawn:d.t0+36e6,whole:d.t0+432e5}}
 /** each member's GitHub buildings (the repo towers in their neighborhood), tallest first (the hub's lot is a tower index), and which building a tile is */
 function bBuildings(){BBLD={};BBAT={};if(typeof GM==='undefined'||typeof tiles==='undefined')return;var own={};for(var k in GM){var g=GM[k];(g.n&&g.n.ds||[]).forEach(function(d){if(!d.estate)own[d.name]=k});BBLD[k]=[]}
   if(typeof NBS!=='undefined')NBS.forEach(function(n){if(!n.uc||BBLD[n.key])return;n.ds.forEach(function(d){own[d.name]=n.key});BBLD[n.key]=[]});
@@ -527,7 +528,7 @@ function bBuildings(){BBLD={};BBAT={};if(typeof GM==='undefined'||typeof tiles==
   BLOTS={};if(typeof gLot==='function')for(var j2=0;j2<=H;j2++)for(var i2=0;i2<=W;i2++){var t2=tiles[i2+','+j2];if(!t2||t2.t!=='L'||!GM[t2.key])continue;var g2=GM[t2.key],s2=g2.cs||gState(g2);if(t2.a>=s2.side||t2.b>=s2.side)continue;var li=gLot(t2.a,t2.b);if(!(s2.codes[li]>0))continue;(BLOTS[t2.key]=BLOTS[t2.key]||[]).push({i:i2,j:j2,li:li,p:iso(i2,j2),cd:s2.codes[li]})}}
 /** the shot objects of a shot list, numbered per attacker (k), each with its launch point, target tower and flight length.
  *  A shot at a city with no repo towers has nowhere to land (Mike 11-08: never green space): it is dropped, not counted */
-function bShots(raw){var byA={},shots=[],hit={},dropped=0;raw.forEach(function(s,ix){var a=s[0],o={ix:ix,a:a,d:s[1],w:s[2],f:s[3],lot:s[5],blocked:s[6],x:s[8]||null};o.usd=o.x?(o.x.u||0)+(o.x.fu||0):Math.round(o.f*5e6);o.fi=o.x?o.x.fi||0:0;o.pot=o.x&&o.x.pot||0;o.sh=o.x?o.x.sh||0:0;o.cut=bCut(o);o.burn=o.blocked||!(o.f>0)?0:(o.x?(o.x.sp?1:.45):(rnd(ix*5.7+3.1)<.35?1:.45))*o.cut;if(o.blocked)o.cut=.46;var pad=bPad(a),from=pad?bPadLauncher(pad.x,pad.y):a.charAt(0)!=='@'?bSea(o.d):null,tg=bTargetOf(o);if(!from||!tg){dropped++;return}   // only raiders fire from the sea; a member without a pad has no launch point
+function bShots(raw){var byA={},shots=[],hit={},dropped=0;raw.forEach(function(s,ix){var a=s[0],o={ix:ix,a:a,d:s[1],w:s[2],f:s[3],at:+s[4]||0,lot:s[5],blocked:s[6],x:s[8]||null};o.usd=o.x?(o.x.u||0)+(o.x.fu||0):Math.round(o.f*5e6);o.fi=o.x?o.x.fi||0:0;o.pot=o.x&&o.x.pot||0;o.sh=o.x?o.x.sh||0:0;o.cut=bCut(o);o.burn=o.blocked||!(o.f>0)?0:(o.x?(o.x.sp?1:.45):(rnd(ix*5.7+3.1)<.35?1:.45))*o.cut;if(o.blocked)o.cut=.46;var pad=bPad(a),from=pad?bPadLauncher(pad.x,pad.y):a.charAt(0)!=='@'?bSea(o.d):null,tg=bTargetOf(o);if(!from||!tg){dropped++;return}   // only raiders fire from the sea; a member without a pad has no launch point
     if(!byA[a])byA[a]=[];o.k=byA[a].length;byA[a].push(o);shots.push(o);o.from={x:from.x+8,y:from.y-24};o.pad=pad?{x:pad.x,y:pad.y}:o.from;o.to=tg;o.dist=Math.hypot(tg.x-o.from.x,tg.y-o.from.y);o.sz=BSZ[o.w]||1;
     if(o.b&&!o.blocked){o.v=bVis(o);if(!hit[o.d])hit[o.d]={};if(!hit[o.d][o.b.idx])hit[o.d][o.b.idx]=[];hit[o.d][o.b.idx].push(o)}});   // 11-14: every shot that reaches a building leaves damage (one the shield held whole, from before 11-15, breaks on the dome)
   var P={shots:shots,byA:byA,hit:hit,n:shots.length,dropped:dropped,lots:{}};bCollateral(P);return P}
@@ -540,7 +541,7 @@ function bShots(raw){var byA={},shots=[],hit={},dropped=0;raw.forEach(function(s
 // reaches them (the blast front: 3.75 tiles a second for L, 5 for XL), and the ground there stays scorched. (3) The fall: the city that took the most damage
 // that night (the hub's choice, battle.ts fallenOf; the raiders' fleet counts) is hit by a last strike and derezzes building by
 // building as the ring sweeps out from the tallest tower, into cubes, leaving a glowing empty grid. Battle layer only: in the
-// replay it stays a grid to the end; on the live day the cranes rebuild it with everything else, whole by noon.
+// replay it stays a grid to the end; live, the cranes rebuild it with everything else, whole by 08:00 PT.
 // the numbers are the Fable design spec of 11-14 (Battle FX: per-size tables, budgets, the fall's timeline)
 var BCLS={shell:0,catapult:0,rocket:1,cannon:1,tactical:2,beam:2,cruise:3,orbital:3},BVMIN={shell:4,rocket:6,tactical:12,cruise:24,orbital:24,beam:12,cannon:6,catapult:4},BVPCT=[.06,.10,.22,.43],
   BTILE=TW*.7071,BDES={tactical:{r:1.5,ms:1000/4.5,out:2.2,xl:0},beam:{r:1.5,ms:1000/4.5,out:2.2,xl:0},cruise:{r:3,ms:1000/6,out:3.9,xl:1},orbital:{r:3,ms:1000/6,out:3.9,xl:1}};   // final spec: zones 1.5 / 3 tiles, fronts 4.5 / 6 tiles/s, last band 2.2 / 3.9 tiles
@@ -586,18 +587,22 @@ function bDmg(key,li){if(!BON||!BL.damage)return 0;var P=BREP?BREP.P:BPLAN;if(!P
   P.lots[key][li].forEach(function(o){if(now>=bImpactOf(S,o))s+=o.v});s=bQ(s);return now<S.hold?s:Math.max(0,s*(1-bRebuild()))}
 /** how many shots have reached this building by now (craters: one per hit at least) */
 function bHitsOn(i,j){var P=BREP?BREP.P:BPLAN,e=BBAT[i+','+j];if(!P||!e||!P.hit[e.key]||!P.hit[e.key][e.idx])return 0;var S=bS(),now=bNow(),n=0;P.hit[e.key][e.idx].forEach(function(h){if(now>=bImpactOf(S,h))n+=h.src?0:1});return n}
-/** today's plan: the shots of the day's night; during a replay, the replay's own plan (the live one is left as it was) */
-function bPlan(now){if(BREP)return BREP.P;var wall=Date.now(),noon=bNoonOf(wall),fire=wall>=noon,dayNoon=fire?noon:noon-BDAY,src=bPick(dayNoon),sig=dayNoon+'|'+(src?src.key+':'+src.shots.length:'-');
+/** the live plan: tonight's shots that have flown, from 20:00 PT until everything stands at 08:00 PT; by day no shots; during a
+ *  replay, the replay's own plan (the live one is left as it was). The city that falls live is only ever the hub's word */
+function bPlan(now){if(BREP)return BREP.P;var wall=bWall(),C=bClockOf(),on=!!C&&wall>=C.t0&&wall<C.whole,sig=(on?'n'+(BDATA.night||'')+':'+(BDATA.shots||[]).length+':'+(BDATA.fallen||''):'d')+'|'+(C?C.t0:0);
   if(BPLAN&&BPLAN.sig===sig)return BPLAN;
-  bBuildings();var P=bShots(src?src.shots:[]);P.sig=sig;P.dayNoon=dayNoon;P.S=bSchedule(dayNoon,true);P.night=src?src.key:'';P.live=true;P.fall=bFallOf(P,src&&src.fallen);if(P.fall){var li0=P.S.salvo;P.shots.forEach(function(q){li0=Math.max(li0,bImpactOf(P.S,q))});P.S.zf0=li0+BFL.liveGap-BFL.hit;P.S.zf=li0+BFL.liveGap}BPLAN=P;BHITB=P.hit;BLAST=0;BQ=-1;BFQ=-1;return BPLAN}
-function bIndex(){BPLAN=null;if(BON)bPlan(Date.now())}
+  bBuildings();var P=bShots(on?BDATA.shots||[]:[]);P.sig=sig;P.S=bSchedule(C||{build:0,t0:9e15,waves:[],dawn:9e15,whole:9e15},true);P.night=on?BDATA.night||'':'';P.live=true;
+  var wn={};P.shots.forEach(function(s){var q=s.a+'|'+s.at;s.kk=wn[q]=(wn[q]==null?0:wn[q]+1);s.tf=bFireLive(s.at,s.kk)});
+  P.fall=on&&BDATA.fallen?bFallOf(P,BDATA.fallen):null;if(P.fall&&P.fall.key!==BDATA.fallen)P.fall=null;if(P.fall){var li0=P.S.salvo;P.shots.forEach(function(q){li0=Math.max(li0,bImpactOf(P.S,q))});P.S.zf0=li0+BFL.liveGap-BFL.hit;P.S.zf=li0+BFL.liveGap}BPLAN=P;BHITB=P.hit;BQ=-1;BFQ=-1;if(!on)BLAST=0;return BPLAN}
+function bIndex(){BPLAN=null;if(BON)bPlan(bWall())}
 bIndex();
 /** per-shot moments: the live day runs on the schedule and the shot's number, the replay on the beats */
-function bFireOf(S,s){return S.live?bFireAt(S,s.k):s.rf}
-function bImpactOf(S,s){if(s.src)return bImpactOf(S,s.src)+s.dl;return S.live?bFireAt(S,s.k)+bFlightDur(s.dist):s.ri}
+function bFireOf(S,s){return S.live?s.tf:s.rf}
+function bImpactOf(S,s){if(s.src)return bImpactOf(S,s.src)+s.dl;return S.live?s.tf+bFlightDur(s.dist):s.ri}
 function bFlightOf(S,s){return S.live?bFlightDur(s.dist):s.fl}
-function bLandOf(S,s){return S.live?bLandAt(S,s.k):S.D-1}
-function bLoadOf(S,s,n){return S.live?bLoadAt(S,s.k,n):S.D-1}
+function bDropOf(S,s){return s.tf-10000+(s.kk%12)*120}
+function bLandOf(S,s){return S.live?bDropOf(S,s)+S.fall:S.D-1}
+function bLoadOf(S,s,n){return S.live?bDropOf(S,s)+S.fall+600:S.D-1}
 function bImpactAt(S,s){return bImpactOf(S,s)}
 /** damage on one GitHub building (0..1, in sixths): full from each hit's impact until the hold ends, then down to nothing */
 function bBld(t,i,j){if(!BON||!BL.damage)return 0;var P=BREP?BREP.P:BPLAN;if(!P)return 0;var e=BBAT[i+','+j];if(!e)return 0;var o=P.hit[e.key];if(!o||!o[e.idx])return bRaze(i,j)>0?1/24:0;var S=bS(),now=bNow(),s=0;o[e.idx].forEach(function(h){if(now>=bImpactOf(S,h))s+=h.v+bBurnOf(S,h,now)});if(now>=S.end)return 0;s=bQ(s);return now<S.hold?s:Math.round(s*(1-(now-S.hold)/(S.end-S.hold))*24)/24}   // held damage rounds up (every hit shows); the rebuild takes it down in 24ths
@@ -657,15 +662,16 @@ function bDemoShots(){bBuildings();var keys=Object.keys(BBLD).filter(function(k)
     for(var k=0;k<n;k++){var d=near[k%n<n-1||near.length<2?0:1],held=k===n-1&&n>2;var w=W[i%W.length];raw.push([a,d,w,held?0:DF[w]*(k%3===1?.5:1),0,held?-1:(k+i)%Math.max(1,BBLD[d].length),held?1:0,0,DX(w,k,held)])}});
   raw.push(['~raiders',keys[0],'rocket',DF.rocket,0,0,0,0,DX('rocket',0,false)]);raw.push(['~raiders',keys[0],'rocket',DF.rocket*.5,0,1%Math.max(1,BBLD[keys[0]].length),0,0,DX('rocket',1,false)]);return raw}
 /** start a replay: today's shots (or the demo), the beats on a virtual clock from 0, the camera saved to come back to */
-/** the night the Replay plays: the newest resolved night (the one the Last night card shows, GE 11-24 data fault); the noon pick when it has no shots */
-function bNewest(noon){if(BDATA&&BDATA.t0!=null&&(BDATA.shots||[]).length)return{t0:BDATA.t0,shots:BDATA.shots,key:BDATA.night||'',fallen:BDATA.fallen||null};return bPick(noon)}
+/** the night the Replay plays: the newest night whose whole result is public (the one the Last night card shows, GE 11-24 data
+ *  fault). While tonight's battle runs (live) that is the night before it */
+function bNewest(){var d=BDATA;if(!d)return null;if(d.t0!=null&&!d.live&&(d.shots||[]).length)return{t0:d.t0,shots:d.shots,key:d.night||'',fallen:d.fallen||null};var p=d.prev;return p&&p.t0!=null?{t0:p.t0,shots:p.shots||[],key:p.night||'p',fallen:p.fallen||null}:null}
 /** the newest night's shots that cannot be replayed (11-26): {raw index: 'pad'} for an attacker with no launch point, 'tgt' for no target building */
-function bShotGaps(){var src=bNewest(bPlan(Date.now()).dayNoon),raw=(src||{shots:[]}).shots,ok={},out={};bShots(raw).forEach(function(o){ok[o.ix]=1});raw.forEach(function(s,ix){if(ok[ix])return;var a=s[0];out[ix]=(a.charAt(0)==='@'&&!bPad(a))?'pad':'tgt'});return out}
-function bReplayStart(mode,sp,noFull,only){if(BREP)bReplayEnd(false);var demo=mode==='demo',src0=demo?null:bNewest(bPlan(Date.now()).dayNoon),raw=demo?bDemoShots():(src0||{shots:[]}).shots;
+function bShotGaps(){var src=bNewest(),raw=(src||{shots:[]}).shots,ok={},out={};bShots(raw).forEach(function(o){ok[o.ix]=1});raw.forEach(function(s,ix){if(ok[ix])return;var a=s[0];out[ix]=(a.charAt(0)==='@'&&!bPad(a))?'pad':'tgt'});return out}
+function bReplayStart(mode,sp,noFull,only){if(BREP)bReplayEnd(false);var demo=mode==='demo',src0=demo?null:bNewest(),raw=demo?bDemoShots():(src0||{shots:[]}).shots;
   if(!raw.length)return 0;bBuildings();var P=bShots(raw);if(!P.n)return 0;P.demo=demo;P.night=demo?'demo':(src0&&src0.key)||(BPLAN?BPLAN.night:'');P.live=false;P.fall=bFallOf(P,demo?null:src0&&src0.fallen);
   var R;if(only&&!demo){var sel=[];only.forEach(function(ix){for(var q=0;q<P.shots.length;q++)if(P.shots[q].ix===+ix&&sel.indexOf(P.shots[q])<0){sel.push(P.shots[q]);break}});if(!sel.length)return 0;
-    var t1=Math.min.apply(null,sel.map(function(x){return +((raw[x.ix]||[])[4])||0}));P.fall=null;
-    P.shots.forEach(function(x){if(sel.indexOf(x)>=0)return;var tx=+((raw[x.ix]||[])[4])||0;if(tx&&t1&&tx<t1){x.pre=true;x.rf=-2e6;x.fl=1;x.ri=-2e6+1}else{x.rf=9e15;x.fl=1;x.ri=9e15+1}});
+    var t1=9e15,i1=0;sel.forEach(function(x){var q=+((raw[x.ix]||[])[4])||0;if(q<t1||q===t1&&x.ix<i1){t1=q;i1=x.ix}});P.fall=null;
+    P.shots.forEach(function(x){if(sel.indexOf(x)>=0)return;var tx=+((raw[x.ix]||[])[4])||0;if(tx&&t1&&(tx<t1||tx===t1&&x.ix<i1)){x.pre=true;x.rf=-2e6;x.fl=1;x.ri=-2e6+1}else{x.rf=9e15;x.fl=1;x.ri=9e15+1}});
     R=bBeatsOne(sel,0,reduce)}else R=bBeats(P.shots,0,reduce,P.fall?bFallFrame(P.fall,vw,vh):null);var home={x:(vw/2-cam.x)/cam.z,y:(vh*.52-cam.y)/cam.z,z:cam.z};P.S=R.S;
   // D3 (Mike 11-20): a pressed replay always plays in the theater (full screen, or the CSS full screen where the browser refuses
   // it); a ?replay link on load stays inline (Mike 11-17). Back to the page at the end
@@ -711,12 +717,12 @@ function bBetween(t,a,b){return t>a&&t<=b}
 /** the shatter (Mike 11-11: "buildings should break apart into masses of small pixels"): the floors this hit takes, between the
  *  break lines before and after it, burst into voxels in the building's own colours thrown outward from the impact and up,
  *  that fall, bounce on the ground around the footprint and settle (the cached heap then holds the rubble). Capped per LOD */
-function bShatterFor(s,iA,cap){var b=s.b,P=bPlan(Date.now()),S=bS(),L=(P.hit[s.d]||{})[b.idx]||[],d0=0,d1=0;L.forEach(function(q){var ia=bImpactOf(S,q);if(ia<=iA)d1+=q.v;if(ia<iA)d0+=q.v});d0=bQ(d0);d1=bQ(d1);if(d1<=d0)return 0;
+function bShatterFor(s,iA,cap){var b=s.b,P=bPlan(0),S=bS(),L=(P.hit[s.d]||{})[b.idx]||[],d0=0,d1=0;L.forEach(function(q){var ia=bImpactOf(S,q);if(ia<=iA)d1+=q.v;if(ia<iA)d0+=q.v});d0=bQ(d0);d1=bQ(d1);if(d1<=d0)return 0;
   var h=b.h,tiers=typeof towerTiers==='function'?towerTiers(h):[[.78,h]],w=tiers[0][0],base=b.p.y+4,lo=pxBreak(h,d1),hi=pxBreak(h,d0),col=bCol(s.d),st=Math.min(1.9,.5+(BWS[s.w]||.6)),max=cap||Math.max(8,Math.round([60,120,260,520][BCLS[s.w]==null?1:BCLS[s.w]]*bFxScale()*Math.max(.25,1-(s.sh||0))));   // spec: vox per hit S 60, M 120, L 260, XL 520 walked in
   var sh=pxShards(b.p.x,base,w,lo,hi,col,hash(s.d)+s.ix*7,max),cx0=s.to.x,cy0=s.to.y;
   sh.forEach(function(q,k){var dx=q.x-cx0,dy=q.y-cy0,dd=Math.max(4,Math.hypot(dx,dy)),sp=(50+rnd(k*3.1+q.x)*120)*st,up=-(60+rnd(k*1.7+q.y)*150)*st;
     bEmit({k:'vox',x:q.x,y:q.y,vx:dx/dd*sp+(rnd(k+.4)-.5)*30,vy:dy/dd*sp*.4+up,g:q.g,s:.9+rnd(k*5.3)*1.3,col:q.col,life:2.6+rnd(k*2.9)*1.6})});return sh.length}
-function bCollapseFor(s,iA,tn){var b=s.b,P=bPlan(Date.now()),S=bS(),L=(P.hit[s.d]||{})[b.idx]||[],d0=0,d1=0;L.forEach(function(q){var ia=bImpactOf(S,q);if(ia<=iA)d1+=q.v;if(ia<iA)d0+=q.v});d0=bQ(d0);d1=bQ(d1);if(d1<=d0)return;
+function bCollapseFor(s,iA,tn){var b=s.b,P=bPlan(0),S=bS(),L=(P.hit[s.d]||{})[b.idx]||[],d0=0,d1=0;L.forEach(function(q){var ia=bImpactOf(S,q);if(ia<=iA)d1+=q.v;if(ia<iA)d0+=q.v});d0=bQ(d0);d1=bQ(d1);if(d1<=d0)return;
   var h=b.h,tiers=typeof towerTiers==='function'?towerTiers(h):[[.62,h]];bCollapseAdd(b.p.x,b.p.y+4,Math.max(10,Math.round(h*(1-.5*d0))),Math.max(10,Math.round(h*(1-.5*d1))),tiers[tiers.length-1][0],bCol(s.d),tn,BREP?BCOLREP:BCOLMS)}
 // ---- the damage tier readout (Mike 11-08: show the tier dropping): for 2.6 s after each impact, a pill over the tower with six pips
 // (the tower's six damage steps; the ones this hit takes go red and fade) and the numbers, with the shield's share when one
@@ -811,7 +817,7 @@ function bDrawWords(c,now){if(!BWL.length)return;if(!BREP||now==null){BWL.length
       if(e.k==='sparkler')for(var m=0;m<2;m++){var p0=ep(rnd(bb*3+m+e.seed)*S.edge.length);bEmit({k:'spark',x:p0[0],y:p0[1],vx:(rnd(bb+m)-.5)*40,vy:-(30+rnd(bb*5+m)*30),g:Y+40*K,rot:0,vr:0,life:.45,bl:null})}
       else{var p1=ep(rnd(bb*3+e.seed)*S.edge.length);bEmit({k:'spark',x:p1[0],y:Y-dh*.25,vx:(rnd(bb)-.5)*10,vy:-25,g:Y+60*K,rot:0,vr:0,life:1.2,bl:null})}}}}}
     if(!reduce&&ms>=dis&&!e.broke){e.broke=true;var nb=e.k==='nova'?8:6;for(var z=0;z<nb;z++){var pz=ep(z/nb*S.edge.length);bEmit({k:'smoke',x:pz[0],y:pz[1],vx:0,vy:-8,r0:4,r1:Hd*.9,al:.32,col:B.puff,life:1.8,bl:null})}}}}
-function battleOver(){if(!BON||!BDATA||typeof GM==='undefined')return;var c=cx,tn=performance.now(),P=bPlan(Date.now()),S=bS(),now=bNow();bClock(now);P=bPlan(Date.now());S=bS();now=bNow();var dt=battleOver.tp?Math.min(.05,(tn-battleOver.tp)/1000):0;battleOver.tp=tn;
+function battleOver(){if(!BON||!BDATA||typeof GM==='undefined')return;var c=cx,tn=performance.now(),P=bPlan(0),S=bS(),now=bNow();bClock(now);P=bPlan(0);S=bS();now=bNow();var dt=battleOver.tp?Math.min(.05,(tn-battleOver.tp)/1000):0;battleOver.tp=tn;
   if(BREP){if(typeof INTRO!=='undefined'&&INTRO&&typeof introFinish==='function')introFinish(true);if(typeof BUILDING!=='undefined'&&BUILDING&&typeof buildDone==='function')buildDone()}   // the city intro and new-land builds never run over a replay
   var rep=!!BREP,paused=rep&&BREP.pauseAt!=null,fx=BLAST>0&&now-BLAST<5000,last=BLAST;BLAST=now;BPMAX=bPoolMax();if(!rep&&(now-BSAVED>2000||BSAVED===0))bStateSync(P,now);
   c.setTransform(dpr*cam.z,0,0,dpr*cam.z,dpr*cam.x,dpr*cam.y);var M=BDATA.members||{},vb=hView(TH*3),inView=function(p){return p&&p.x>vb[0]-60&&p.x<vb[1]+60&&p.y>vb[2]-200&&p.y<vb[3]+80};
@@ -827,7 +833,7 @@ function battleOver(){if(!BON||!BDATA||typeof GM==='undefined')return;var c=cx,t
       var inStack=0;L.forEach(function(s){if(bLandOf(S,s)<=now&&bLoadOf(S,s,n)>now)inStack++});stackHi(c,st.x,st.y,inStack,col,BSZ[L.length?L[0].w:'']||1);
       var tip=launcherHi(c,la.x,la.y,{col:col,seed:seed,loaded:inPod,fired:fired,aim:aim,recoil:rc,t:reduce?0:tn,lod:LODN,size:1});
       if(LODN>0)L.forEach(function(s){var k=s.k,sz=BSZ[s.w]||1,slot=bSlot(k),fA=bFireOf(S,s);
-        if(S.live&&k<12){var dA=bDropAt(S,k),lA=bLandAt(S,k),oA=bLoadAt(S,k,n);
+        if(S.live&&k<12){var dA=bDropOf(S,s),lA=bLandOf(S,s),oA=bLoadOf(S,s,n);
           if(now>=dA&&now<lA)chuteHi(c,st.x+slot.x,st.y+slot.y-1.6,(now-dA)/S.fall,col,sz,seed+k);
           else if(now>=lA&&now<lA+600){chuteDownHi(c,st.x+slot.x,st.y+slot.y,(now-lA)/600,col);if(fx&&bBetween(lA,last,now))bLandFx(st.x+slot.x,st.y+slot.y)}
           if(now>=oA&&now<oA+S.loadDur){var u=bEase((now-oA)/S.loadDur),m=tip.mz[k%12],x0=st.x+slot.x,y0=st.y+slot.y-1.6,x1=m[0]-tip.nx*4,y1=m[1]-tip.ny*4,lift=Math.sin(u*Math.PI)*12;
@@ -867,15 +873,15 @@ function battleOver(){if(!BON||!BDATA||typeof GM==='undefined')return;var c=cx,t
   var pure=typeof PURE!=='undefined'&&PURE;c.setTransform(dpr,0,0,dpr,0,0);if(!pure)badges.forEach(function(b){if(b[5]&&b[2]>0)badgeHi(c,cam.x+b[0]*cam.z,cam.y+b[1]*cam.z,b[2],b[3],b[4])});
   if(rep&&!pure)bHitLabels(c,P,S,now);
   if(BFLS&&!reduce){var uf=(now-BFLS.t)/BFLS.dur;if(uf>=0&&uf<1){c.fillStyle='rgba(255,250,235,'+(BFLS.a*(1-uf)*(1-uf)).toFixed(3)+')';c.fillRect(0,0,vw,vh)}}   // the big blasts white out the screen for a moment
-  if(!pure&&S.live&&now>=S.count&&now<S.salvo&&P.n>0)countdownHi(c,vw/2,vh*.42,(now-S.count)/(S.salvo-S.count));
+  var cw=!pure&&S.live&&now<S.hold?bWaveNow(S,now,P.shots):null;if(cw!=null&&now>=cw+BLEAD-3000&&now<cw+BLEAD)countdownHi(c,vw/2,vh*.42,(now-cw-BLEAD+3000)/3000);
   if(rep)bCardTick(now)}   // the strike card after each beat (citycard.ts)
 /** the world card's battle lines */
 function battleCard(key){if(!BON||!BDATA)return '';var m=(BDATA.members||{})[key];
   if(!m)return '<div class="c-grow"><div class="row"><span>Battles</span><b>Peaceful zone</b></div></div>';
-  var P=bPlan(Date.now()),S=bS(),now=bNow(),mine=P.byA[key]||[],seg=bSegment(S,now),took=0,open=0;for(var bi in (P.hit[key]||{})){var b=(BBLD[key]||[])[+bi];(P.hit[key][bi]||[]).forEach(function(h){took+=h.usd});if(b)open+=bBld(null,b.i,b.j)}
-  var wn=BWN[m.best]||'shells',lab={idle:'quiet',supply:'supply drop',loading:'loading',countdown:'countdown',salvo:'salvo',damage:'hit, cranes at midnight',rebuild:'rebuilding, whole by noon'}[seg];
+  var P=bPlan(0),S=bS(),now=bNow(),mine=P.byA[key]||[],seg=S.live?bSegLive(S,now,P.shots):bSegment(S,now),took=0,open=0;for(var bi in (P.hit[key]||{})){var b=(BBLD[key]||[])[+bi];(P.hit[key][bi]||[]).forEach(function(h){took+=h.usd});if(b)open+=bBld(null,b.i,b.j)}
+  var wn=BWN[m.best]||'shells',lab={idle:'quiet',supply:'supply drop',loading:'loading',countdown:'countdown',salvo:'salvo',damage:'hit, cranes at 06:00 PT',rebuild:'rebuilding, whole by 08:00 PT'}[seg];
   return '<div class="c-grow"><div class="row"><span>Shield</span><b>'+Math.round((m.sh||0)*100)+'%'+(m.beg?' (beginner)':'')+'</b></div>'
-    +'<div class="row"><span>Today</span><b>'+mine.length+' missile'+(mine.length===1?'':'s')+' (up to '+e(wn)+'), '+lab+'</b></div>'
+    +'<div class="row"><span>'+(S.live&&seg==='idle'?'Today':'Tonight')+'</span><b>'+mine.length+' missile'+(mine.length===1?'':'s')+' (up to '+e(wn)+'), '+lab+'</b></div>'
     +(took>0?'<div class="row"><span>Hits taken</span><b>'+bUsd(took)+' of damage'+(seg==='rebuild'?', '+Math.round(bRebuild()*100)+'% rebuilt':'')+'</b></div>':'')+'</div>'}
 // ---- D6 (Mike 11-20): battle sound, on by default when the viewer presses Watch or Replay (the press is the user gesture that
 // lets audio start; a ?replay link on load stays silent). The mute in the replay bar is remembered (caldera.battle.sound '0').
@@ -920,8 +926,8 @@ window.CALDERA_BATTLE_API={
   /** Mike 11-21: the stage's full screen, only on the viewer's tap. full() reads it, full(true|false) sets it; returns the state */
   full:function(on){return typeof stageFull==='function'?stageFull(on):false},
   fly:function(h){return window.CALDERA_GROWTH_API&&window.CALDERA_GROWTH_API.plot?window.CALDERA_GROWTH_API.plot(h,1.3):false},
-  phase:function(){var P=bPlan(Date.now()),S=bS(),now=bNow(),seg=bSegment(S,now),landed=0,fired=0;P.shots.forEach(function(s){if(bLandOf(S,s)<=now)landed++;if(bFireOf(S,s)<=now)fired++});
-    var until=seg==='rebuild'?S.end:seg==='salvo'||seg==='damage'?S.hold:S.salvo,o={seg:seg,until:BREP?Date.now()+bRealMs(until-now,BREP.sp):until,salvoAt:S.salvo,total:P.n,landed:landed,fired:fired,night:P.night,replay:!!BREP,rebuilt:bRebuild()};
+  phase:function(){var P=bPlan(0),S=bS(),now=bNow(),seg=S.live?bSegLive(S,now,P.shots):bSegment(S,now),landed=0,fired=0;P.shots.forEach(function(s){if(bLandOf(S,s)<=now)landed++;if(bFireOf(S,s)<=now)fired++});
+    var C=bClockOf(),nx=C&&C.next?C.next.t0:C?C.t0+864e5:0,until=seg==='rebuild'?S.end:S.live?(seg==='idle'?(now<S.salvo?S.salvo:nx):S.hold):seg==='salvo'||seg==='damage'?S.hold:S.salvo,o={seg:seg,until:BREP?bWall()+bRealMs(until-now,BREP.sp):until,salvoAt:S.live&&now>=S.salvo?nx:S.salvo,total:P.n,landed:landed,fired:fired,night:P.night,replay:!!BREP,rebuilt:bRebuild()};
     if(BREP){var R=BREP.R,b=bBeatAt(R,now),st=bRepStage(R,now),nb=null;if(!b&&st!=='wide'&&st!=='rebuild'&&st!=='fall')for(var i=0;i<R.beats.length;i++)if(now<R.beats[i].t0){nb=R.beats[i];break}var cur=b||nb;
       o.speed=BREP.sp;o.follow=BREP.follow;if(R.oneEnd!=null){o.one=R.beats.map(function(x){return x.lead.ix});o.oneDone=now>=R.oneEnd;o.oneAt=b?b.i:-1}var hn2=bHitsNow(BREP.P,BREP.R.S,now),lh=hn2.length?hn2[hn2.length-1]:null;o.hit=lh?{d:lh.s.d,a:lh.s.a,w:lh.s.w,from:Math.round((1-lh.t0)*1e4)/100,to:Math.round((1-lh.t1)*1e4)/100,of:100,shield:!!lh.s.blocked||!(lh.s.f>0),sh:lh.s.blocked?0:lh.s.sh||0,usd:lh.s.f>0?lh.s.usd:0,pot:lh.s.pot||0,fire:!!(lh.s.x?lh.s.x.sp:lh.s.burn>=1)&&lh.s.f>0,ix:lh.s.ix}:null;o.stage=st;o.board=!!BLB;o.beats=R.beats.length;o.beat=cur?cur.i+1:R.beats.length;o.demo=!!BREP.demo;o.paused=BREP.pauseAt!=null;o.t=now;o.dur=R.S.end;o.b0=cur?cur.t0:null;o.b1=cur?cur.end:null;o.strikes=R.beats.map(function(x){return [x.t0,x.end]});o.seg=st==='beat'||st==='pre'?'salvo':st==='wide'||st==='fall'?'damage':st==='rebuild'?'rebuild':'idle';
       var FF=BREP.P.fall;o.fallen=FF?FF.key:null;o.label=st==='fall'&&FF?(FF.raid?'The raiders fall':FF.key+' falls'):cur?(cur.raid?'Raiders':cur.a)+' → '+(cur.d.charAt(0)==='@'?cur.d:'the sea')+(cur.targets.length>1?' +'+(cur.targets.length-1):'')+' · '+cur.n+' missile'+(cur.n===1?'':'s'):st==='wide'?(FF?(FF.raid?'The raiders fell':FF.key+' fell')+' · every strike landed':'Every strike landed'):st==='rebuild'?'Cranes, '+Math.round(bRebuild()*100)+'% rebuilt':'';}

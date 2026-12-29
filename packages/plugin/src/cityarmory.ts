@@ -48,14 +48,14 @@ function ySum(n){var t=0;if(n)YORD.forEach(function(k){if(+n[k]>0)t+=+n[k]});ret
 function yArs(D,key,B){var m=D&&D.members&&D.members[key];if(!m)return null;if(+D.next===B)return m.nx||m.n||null;
   var at=Date.parse(D.at||'');return isFinite(at)&&(Math.floor(at/YDAY)+1)*YDAY+yOff(D)===B?m.n||null:null}
 /** missiles fired at the battle 'last' (the night's shots when the data has them) */
-function yFired(D,key,last){if(!D)return 0;if(+D.t0===last&&Array.isArray(D.shots)){var c=0;D.shots.forEach(function(r){if(r&&r[0]===key)c++});return c}return ySum(yArs(D,key,last))}
+function yFired(D,key,last){if(!D)return 0;if(+D.t0===last&&Array.isArray(D.shots)){var c=0;D.shots.forEach(function(r){if(r&&r[0]===key)c++});return c}return D.clock?0:ySum(yArs(D,key,last))}   // the hub hands out only the shots that have flown; before it does, no number
 /** everything the yard draws, for one plot at one time */
 function yState(lay,D,key,now){var ph=yPhase(now,yOff(D)),n=yArs(D,key,ph.B)||{},pl=yPlan(n,lay.Y),dr=yDrain(pl.pallets,ph.ph,ph.f);
   return {ph:ph.ph,B:ph.B,last:ph.last,f:ph.f,n:n,N:ySum(n),u:pl.u,pallets:pl.pallets,gl:dr.gl,G:dr.G,gone:dr.gone,F:ph.ph==='fired'?yFired(D,key,ph.last):0,
     np:Math.min(lay.pal.length,Math.max(2,pl.pallets.length)),heavy:pl.pallets.length?pl.pallets[0].k:null}}
-/** the chip on the map and the tooltip (always the true count); clock: the battle on the viewer's clock */
+/** the chip on the map and the tooltip (always the true count); clock: the battle in Pacific time */
 function yTexts(st,clock){var N=st.N,F=st.F,s=function(x){return x===1?'':'s'};
-  if(st.ph==='fired'&&F>0)return {chip:'Armory · fired '+F,tip:'Armory · fired '+F+' last night.'};
+  if(st.ph==='fired'&&F>0)return {chip:'Armory · fired '+F,tip:'Armory · fired '+F+' tonight.'};
   if(!N)return {chip:'Armory',tip:'Armory · empty. Ship today to build missiles for '+clock+'.'};
   if(st.ph==='load')return {chip:'Armory · loading '+N,tip:'Armory · loading '+N+' for '+clock+'.'};
   if(st.ph==='ready')return {chip:'Armory · '+N+' ready',tip:'Armory · '+N+' ready for '+clock+'.'};
@@ -66,12 +66,13 @@ function yTexts(st,clock){var N=st.N,F=st.F,s=function(x){return x===1?'':'s'};
 export const ARMORY_JS = ARMORY_RULES_JS + String.raw`
 var YT=null,YSIG='',YCHK=0,YARM={},YTTL=null,YAX=35.78,YDIR=[.8944,-.4472],YBAND={shell:'#FFD24A',rocket:'#9FD8FF',tactical:'#FF7A1F',cruise:'#B9A6FF'},
   YMS={shell:{L:6,t:2.6},rocket:{L:11,t:2},tactical:{L:15,t:3},cruise:{L:21,t:4}};
-function yNow(){return YT!=null?YT:Date.now()}
+function yNow(){return YT!=null?YT:dyNow()}
 function yData(){return typeof BDATA!=='undefined'&&BDATA?BDATA:window.CALDERA_BATTLE||null}
 function yNt(){return sky==='night'||sky==='evening'||sky==='dusk'}
 /** night: toward the night ink; evening and dusk: half way (bands, tags, lamps and pips are never dimmed) */
 function yDim(h){return sky==='night'?mix(h,.54,'#0B1020'):sky==='evening'||sky==='dusk'?mix(h,.36,'#1B1E3A'):h}
-function yClock(B){var d=new Date(B),h=d.getHours(),m=d.getMinutes();return (h<10?'0':'')+h+':'+(m<10?'0':'')+m}
+/** the battle on the one clock of the show: Pacific time for every viewer (cal-day-night-v1) */
+function yClock(B){var m=Math.round(dyPT(B)*60),h=Math.floor(m/60)%24;m%=60;return (h<10?'0':'')+h+':'+(m<10?'0':'')+m+' PT'}
 /** one plot's yard now: the lots (cached per plot state) and the state (cached per data and clock second) */
 function yardOf(g){if(!g||!g.b||!GROW)return null;var s=g.cs||(g.cs=gState(g)),D=yData(),now=yNow(),tk=Math.floor(now/1000),y=g.yd;
   if(y&&y.cs===s&&y.D===D&&y.tk===tk)return y;

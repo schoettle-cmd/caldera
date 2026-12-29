@@ -1026,7 +1026,7 @@ function rgba(c){if(c.charAt(0)==='#'){var n=parseInt(c.slice(1),16);return [n>>
 function hex2(v){var x=Math.max(0,Math.min(255,Math.round(v))).toString(16);return x.length<2?'0'+x:x}
 function lerpCol(a,b,f){var A=rgba(a),B=rgba(b),o=[0,1,2,3].map(function(k){return A[k]+(B[k]-A[k])*f});return o[3]>=.999?'#'+hex2(o[0])+hex2(o[1])+hex2(o[2]):'rgba('+Math.round(o[0])+','+Math.round(o[1])+','+Math.round(o[2])+','+o[3].toFixed(3)+')'}
 function blendPal(a,b,f){var o={};for(var k in a){var x=a[k],y=b[k];o[k]=typeof x==='number'?x+(y-x)*f:Array.isArray(x)?x.map(function(v,i){return lerpCol(v,y[i],f)}):lerpCol(x,y,f)}return o}
-function phaseNow(){var d=new Date(),m=at0?(+at0[1])*60+(+at0[2]):D.world?worldMinPT(d):d.getHours()*60+d.getMinutes()+d.getSeconds()/60;
+function phaseNow(){var d=D.world&&typeof dyNow==='function'?new Date(dyNow()):new Date(),m=at0?(+at0[1])*60+(+at0[2]):D.world?worldMinPT(d):d.getHours()*60+d.getMinutes()+d.getSeconds()/60;
   for(var i=0;i<DAYKEYS.length-1;i++){var a=DAYKEYS[i],b=DAYKEYS[i+1];if(m>=a[0]&&m<=b[0]){var f=(m-a[0])/((b[0]-a[0])||1);return {a:a[1],b:b[1],f:f*f*(3-2*f)}}}return {a:'night',b:'night',f:0}}
 function applySky(){var was=sky,k0=palKey;
   if(SKYMODE==='auto'){var ph=phaseNow();P=ph.a===ph.b?PAL[ph.a]:blendPal(PAL[ph.a],PAL[ph.b],ph.f);phase=ph.f<.5?ph.a:ph.b;sky=BASE[phase];palKey=ph.a+ph.b+Math.round(ph.f*40)}

@@ -100,7 +100,7 @@ test("armory: which arsenal shows (nx before the day's battle, n after), the tru
   assert.deepEqual(R.yTexts(st, "02:00"), { chip: "Armory · loading 4", tip: "Armory · loading 4 for 02:00." });
   st = R.yState(lay, D, "@a", utc(9, 40)); assert.deepEqual(R.yTexts(st, "02:00"), { chip: "Armory · 4 ready", tip: "Armory · 4 ready for 02:00." });
   st = R.yState(lay, D, "@a", utc(1)); assert.deepEqual(R.yTexts(st, "02:00"), { chip: "Armory · 4", tip: "Armory · 4 missiles for tonight, 02:00." });
-  st = R.yState(lay, D2, "@a", utc(11)); assert.equal(st.ph, "fired"); assert.equal(st.N, 2, "the new day's stacks"); assert.deepEqual(R.yTexts(st, "02:00"), { chip: "Armory · fired 2", tip: "Armory · fired 2 last night." });
+  st = R.yState(lay, D2, "@a", utc(11)); assert.equal(st.ph, "fired"); assert.equal(st.N, 2, "the new day's stacks"); assert.deepEqual(R.yTexts(st, "02:00"), { chip: "Armory · fired 2", tip: "Armory · fired 2 tonight." });
   st = R.yState(lay, { ...D2, members: { "@a": { n: { shell: 1 } } } }, "@a", utc(15)); assert.equal(R.yTexts(st, "02:00").tip, "Armory · 1 missile for tonight, 02:00.");
 });
 
