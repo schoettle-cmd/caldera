@@ -42,5 +42,5 @@ test("film camera: it frames the cities that act, comes back to the visitor's pl
   const night = { n: "x", at: T0 - 12 * H, dawn: T0 - 2 * H, whole: T0 }, f = { k: "battle", from: night.at, to: T0, m: {}, night, battles: [{ a: "@a", d: "@b", ha: 1, hd: 0, shots: [[0, 1]] }] };
   W.F.start({ k: "build", from: T0, to: T0 + H, m: {} }); assert.deepEqual({ ...C }, { x: 5, y: 6, z: 1 }, "nobody acts"); W.F.stop();
   W.GM2["@b"].b = { x: 20, y: 0 }; W.F.start(f); assert.ok(seen("@a") && seen("@b"), JSON.stringify(C)); W.F.stop(); assert.deepEqual({ ...C }, { x: 5, y: 6, z: 1 });
-  W.GM2["@b"].b = { x: 400, y: 0 }; W.F.start(f); assert.ok(C.z >= .45 && (seen("@a") || seen("@b")), "too far apart: the busiest city, near enough to see"); C.x += 50; const at = { ...C }; W.F.stop(); assert.deepEqual({ ...C }, at, "the visitor moved the map");
+  W.GM2["@b"].b = { x: 400, y: 0 }; W.F.start(f); assert.ok(C.z >= .24 && (seen("@a") || seen("@b")), "too far apart: the busiest city, near enough to see"); C.x += 50; const at = { ...C }; W.F.stop(); assert.deepEqual({ ...C }, at, "the visitor moved the map");
 });

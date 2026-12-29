@@ -180,8 +180,8 @@ function yardOver(c,tn){yTick();var wn=performance.now();for(var ak in YARM){dir
     c.save();c.translate(cq.x,cq.y);yCart(c,cyc<4000?pk:null);c.restore()}}
 /** the chips (world labels): one per plot, above the armory, with a dot per size held */
 function yardLabels(cand,S){if(sky==='grid')return;for(var k in GM){var g=GM[k],Y=g.yd||yardOf(g);if(!g.b||!Y)continue;var ar=Y.lay.ar,q=iso(g.b.x+ar[0],g.b.y+ar[1]),sp=S(q.x,q.y-50),st=Y.st;
-  cand.push({pr:2.5,sc:0,x:sp[0],y:sp[1],text:yTexts(st,yClock(st.B)).chip,bg:'rgba(17,20,32,.88)',fg:'#F2F2F5',font:'600 10.5px IBM Plex Sans,Arial,sans-serif',block:g.n&&g.n.rep,armory:k,
-    dots:YORD.filter(function(z){return +st.n[z]>0})})}}
+  cand.push({pr:2.5,sc:0,x:sp[0],y:sp[1],text:typeof DYF!=='undefined'&&DYF?'Armory':yTexts(st,yClock(st.B)).chip,bg:'rgba(17,20,32,.88)',fg:'#F2F2F5',font:'600 10.5px IBM Plex Sans,Arial,sans-serif',block:g.n&&g.n.rep,armory:k,
+    dots:typeof DYF!=='undefined'&&DYF?[]:YORD.filter(function(z){return +st.n[z]>0})})}}   // in the time-lapse: no number of another hour
 /** a place-label pill with the size dots after the text */
 function yChip(c,x,y,text,dots,font){c.font=font;var tw=c.measureText(text).width,pw=dots.length?dots.length*8+2:0,w=tw+12+pw,h=17,r=8.5,x0=x-w/2;
   c.save();c.shadowColor='rgba(0,0,0,.3)';c.shadowBlur=6;c.shadowOffsetY=2;c.fillStyle='rgba(17,20,32,.88)';c.beginPath();

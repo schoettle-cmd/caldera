@@ -124,7 +124,7 @@ function dyFilmCam(f){var by={},fr={},L=[],k,add=function(k2,w){if(w>0&&GM[k2]&&
   L.sort(function(a,b){return b.w-a.w||(a.k<b.k?-1:1)});
   function fit(l){var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;l.forEach(function(p){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)});
     var z=Math.min(1.05,vw*.94/(x1-x0+340),vh*.62/(y1-y0+260));return {z:z,x:vw/2-(x0+x1)/2*z,y:vh*.47-((y0+y1)/2-30)*z}}
-  var min=vw<600?.32:.45,r=fit(L);if(r.z>=min)return r;
+  var min=f.k==='battle'?(vw<600?.15:.24):vw<600?.3:.4,r=fit(L);if(r.z>=min)return r;
   var top=L[0],mine=fr[top.k]||{},d=function(p){return (mine[p.k]?0:1e6)+Math.hypot(p.x-top.x,(p.y-top.y)*1.6)},on=[top];r=fit(on);
   L.slice(1).sort(function(a,b){return d(a)-d(b)}).forEach(function(p){var t=fit(on.concat([p]));if(t.z>=min){on.push(p);r=t}});return r}
 function dyCamTo(c){if(typeof flyStop==='function')flyStop();cam.x=c.x;cam.y=c.y;cam.z=c.z;dirty=true}
@@ -167,7 +167,7 @@ function dyOver(){if(!dyOn())return;var c=cx,tn=performance.now(),t0=tn,P2=dyPal
         if(st[2]&&a<.3){c.globalAlpha=.8*(1-a/.3);c.fillStyle='#FF6A3D';c.fillRect(tp.x-1,tp.y-2,2,2)}}}
     c.globalAlpha=1;
     // cars on the block's ring road: people on this member's sites now
-    var gl=typeof GL!=='undefined'?(GL[key]||0):0,nc=gl<=0?0:Math.min(5,1+Math.round(gl*4));
+    var gl=!DYF&&typeof GL!=='undefined'?(GL[key]||0):0,nc=gl<=0?0:Math.min(5,1+Math.round(gl*4));
     if(nc&&nCar<capCar){var S=s.side,A=iso(g.b.x-.5-.35,g.b.y-.5-.35),B=iso(g.b.x+S-.5+.35,g.b.y-.5-.35),C=iso(g.b.x+S-.5+.35,g.b.y+S-.5+.35),Dd=iso(g.b.x-.5-.35,g.b.y+S-.5+.35),ring=[A,B,C,Dd];
       for(var ci=0;ci<nc&&nCar<capCar;ci++){nCar++;var u=(dyH(hash(key),ci,9,1)+(still?0:ts*.035*(ci%2?1:-1)))%1;if(u<0)u+=1;var seg=Math.floor(u*4),f2=u*4-seg,P0=ring[seg],P1=ring[(seg+1)%4],x=P0.x+(P1.x-P0.x)*f2,y=P0.y+(P1.y-P0.y)*f2;
         c.fillStyle=dyH(hash(key),ci,3,3)<.5?'#D9DEE6':col;c.fillRect(x-3,y-2.5,6,3.2);if(P2.night>.5){c.fillStyle='rgba(255,236,170,.9)';c.fillRect(x-1,y-2,2,1.6)}}}
