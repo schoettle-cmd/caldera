@@ -86,7 +86,7 @@ function ucCard(b){var key=b.d.nb,lg=key.slice(1),u=(WORLD.uc||{})[key]||{},base
     +'<p class="uc-p">Built from public GitHub data. Not a Caldera member yet.</p>'
     +'<dl class="uc-dl"><dt>City</dt><dd>'+all+' public repo'+(all===1?'':'s')+(all>nrep?', '+nrep+' shown':', 1 building each')+'</dd><dt>Battles</dt><dd>Nobody can hit this city before it is claimed.</dd></dl>'
     +'<div class="uc-btn"><a class="uc-go" href="'+e(claim)+'">'+UCGH+'Claim this land</a>'+(mine?'<button type="button" class="uc-2" data-uc-copy>Copy the claim link</button>':'')+'</div>'
-    +'<p class="uc-s">Is this your GitHub? Sign in with GitHub to prove it. The lights come on.</p><a class="uc-rm" href="'+e(claim+'/remove')+'">Remove my land</a>';
+    +'<p class="uc-s">Is this your GitHub? Sign in with GitHub to prove it. The lights come on.</p><a class="uc-rm" href="'+e(claim+'/remove')+'">Take me off</a>';
   card.hidden=false;var x=card.querySelector('.x');x.onclick=function(){WFOCUS=null;show(null)};
   var cb=card.querySelector('[data-uc-copy]');if(cb)cb.onclick=function(){var done=function(){cb.textContent='Copied';setTimeout(function(){cb.textContent='Copy the claim link'},2000)},
     fail=function(){var i=document.createElement('input');i.readOnly=true;i.value=claim;i.className='uc-url';i.setAttribute('aria-label','Claim link');cb.replaceWith(i);i.focus();i.select()};
