@@ -115,11 +115,28 @@ function dyFilmAt(t){if(!DYF)return;DYF.t=t;var s='',rise=false,p=DYF.night?(t-D
   if(DYF.dmg)for(var h in DYF.dmg)DYF.dmg[h].forEach(function(d){if(p>=dyShotAt([d[2]])+DYFLY)s+='x'});
   if(DYF.night&&t>DYF.night.dawn)s+='|'+Math.floor((t-DYF.night.dawn)/9e5);
   DYF.rise=rise;var k0=DYPK;if(typeof applySky==='function')applySky();dyPal();if(s!==DYFS){DYFS=s;gRefresh();dirty=true}if(DYPK!==k0||reduce)dirty=true;if(reduce)draw()}
+/** where the film's camera stands: all cities that act in it (the fighters, or the cities with work), or, when that is too far
+ *  away to see anything, the busiest one with the cities it fights and its neighbours. null: nobody acts, the camera stays */
+function dyFilmCam(f){var by={},fr={},L=[],k,add=function(k2,w){if(w>0&&GM[k2]&&GM[k2].b)by[k2]=(by[k2]||0)+w};
+  if(f.k==='battle')(f.battles||[]).forEach(function(b){var n=(b.shots||[]).length;if(!GM[b.a]||!GM[b.d])return;add(b.a,n);add(b.d,n);(fr[b.a]=fr[b.a]||{})[b.d]=1;(fr[b.d]=fr[b.d]||{})[b.a]=1});
+  else for(k in f.m||{})add(k,((f.m[k].g||[]).length)*3+(f.m[k].c||[]).length);
+  for(k in by){var q=dyMid(GM[k]);L.push({k:k,w:by[k],x:q.x,y:q.y})}if(!L.length)return null;
+  L.sort(function(a,b){return b.w-a.w||(a.k<b.k?-1:1)});
+  function fit(l){var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;l.forEach(function(p){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)});
+    var z=Math.min(1.05,vw*.94/(x1-x0+340),vh*.62/(y1-y0+260));return {z:z,x:vw/2-(x0+x1)/2*z,y:vh*.47-((y0+y1)/2-30)*z}}
+  var min=vw<600?.32:.45,r=fit(L);if(r.z>=min)return r;
+  var top=L[0],mine=fr[top.k]||{},d=function(p){return (mine[p.k]?0:1e6)+Math.hypot(p.x-top.x,(p.y-top.y)*1.6)},on=[top];r=fit(on);
+  L.slice(1).sort(function(a,b){return d(a)-d(b)}).forEach(function(p){var t=fit(on.concat([p]));if(t.z>=min){on.push(p);r=t}});return r}
+function dyCamTo(c){if(typeof flyStop==='function')flyStop();cam.x=c.x;cam.y=c.y;cam.z=c.z;dirty=true}
 window.CALDERA_FILM={
   /** f: {k:'build'|'battle',from,to,m:{'@h':{k,l,g,c}},night,battles,dmg}; false when this view cannot play it (Battle, Day, Week, Month, the neon grid) */
-  start:function(f){if(!dyOn())return false;DYF={k:f.k,t:f.from,m:f.m||{},night:f.night||null,battles:f.battles||[],dmg:f.dmg||null,rise:false};DYFS='';gRefresh();dyFilmAt(f.from);draw();return true},
+  start:function(f){if(!dyOn())return false;var home={x:cam.x,y:cam.y,z:cam.z};
+    if(typeof buildBar!=='undefined'&&buildBar){home=BHOME||home;BHELD=BTOUR}if(typeof BUILDING!=='undefined'&&BUILDING&&typeof INTRO!=='undefined'&&!INTRO)buildDone();
+    DYF={home:home,k:f.k,t:f.from,m:f.m||{},night:f.night||null,battles:f.battles||[],dmg:f.dmg||null,rise:false};DYFS='';gRefresh();var fc=dyFilmCam(f);if(fc){dyCamTo(fc);DYF.cam=fc}dyFilmAt(f.from);draw();return true},
   at:function(t){dyFilmAt(+t);return !!DYF},
-  stop:function(){if(!DYF)return;DYF=null;DYFS='';gRefresh();applySky();dyPal();draw()},
+  stop:function(){if(!DYF)return;var h=DYF.home,fc=DYF.cam,held=typeof BHELD!=='undefined'?BHELD:null;DYF=null;DYFS='';gRefresh();applySky();dyPal();
+    if(fc&&Math.abs(cam.x-fc.x)<1&&Math.abs(cam.y-fc.y)<1&&cam.z===fc.z)dyCamTo(h);draw();   // back to where the visitor was, unless they moved the map
+    if(held){BHELD=null;BTIMERS.push(setTimeout(function(){buildLands(held)},1200))}},
   on:function(){return !!DYF},can:function(){return dyOn()},slow:function(){return DYSLOW}}
 function dyRole(key){var B=dyBattles();if(!B)return null;for(var i=0;i<B.list.length;i++){if(B.list[i].a===key)return 'a';if(B.list[i].d===key)return 'd'}return null}
 // a member's block edge in its state colour and four corner lamps in the city's hue (ground layer)

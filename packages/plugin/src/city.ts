@@ -1305,10 +1305,10 @@ var buildBar=null;function buildNote(html){if(!buildBar){buildBar=document.creat
   st.appendChild(buildBar)}buildBar.innerHTML=html;var sk=buildBar.querySelector('button');if(sk)sk.onclick=buildSkip}
 function buildDone(){BTIMERS.forEach(clearTimeout);BTIMERS=[];for(var k in BUILD)BUILD[k].t0=-1e9;BUILDING=false;BUILD={};LEGOST={};DUST=[];draw();if(buildBar){buildBar.remove();buildBar=null}}
 function buildSkip(){var h=BHOME;buildDone();if(h)flyTo(h.x,h.y,h.z,500)}
-var BHOME=null;
-function buildLands(keys){keys=keys.filter(function(k){return byName[k]&&nbTiles(k).length});if(!keys.length)return;
+var BHOME=null,BHELD=null,BTOUR=null;   // BHELD: new lands that wait for the end of the time-lapse (citydyn.ts)
+function buildLands(keys){if(typeof DYF!=='undefined'&&DYF){BHELD=keys;buildDone();return}keys=keys.filter(function(k){return byName[k]&&nbTiles(k).length});if(!keys.length)return;
   if(reduce){keys.forEach(function(k){var b=byName[k];if(b)pulse(b,SCOL,true)});return}
-  BHOME={x:cam.x,y:cam.y,z:cam.z};var n=keys.length,i=0,e=function(v){return String(v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  BTOUR=keys;BHOME={x:cam.x,y:cam.y,z:cam.z};var n=keys.length,i=0,e=function(v){return String(v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   function next(){if(i>=n){var h=BHOME;BTIMERS.push(setTimeout(function(){buildDone();if(h)flyTo(h.x,h.y,h.z,900)},600));return}
     var k=keys[i++],b=byName[k],m=WORLD.m[k]||{},c=blockMid(b),z=Math.min(1.4,vw<600?.85:1.05);
     buildNote('<span style="color:#C4B5FF">✦</span><span>'+(n>1?(vw<600?'New land '+i+'/'+n+': ':'New land '+i+' of '+n+': '):'New land: ')+'<b>'+e(m.name||k)+'</b> joined. Building their city…</span><button type="button" style="all:unset;cursor:pointer;padding:4px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);font-weight:600">Skip</button>');
