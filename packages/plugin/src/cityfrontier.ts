@@ -76,6 +76,8 @@ function ucPill(c,x,y,text,font,ua,hl){c.font=font;var w=c.measureText(text).wid
 function ucBase(){var ks=Object.keys(WORLD&&WORLD.m||{});for(var i=0;i<ks.length;i++){var u=WORLD.m[ks[i]].page;if(u&&/^https?:/.test(u)){try{return new URL(u).origin}catch(err){}}}return ''}
 var UCGH='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>',
   UCFL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 0h12l-2.5 4 2.5 4H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 2.5"/></svg>';
+function ucWork(a){var W=[['push','push','pushes'],['pr','merged pull request','merged pull requests'],['release','release','releases'],['newrepo','new repository','new repositories'],['issue','closed issue','closed issues']];
+  return W.filter(function(w){return a&&+a[w[0]]>0}).map(function(w){return +a[w[0]]+' '+(+a[w[0]]===1?w[1]:w[2])}).join(', ')}
 function ucCard(b){var key=b.d.nb,lg=key.slice(1),u=(WORLD.uc||{})[key]||{},base=ucBase(),me=worldMe(),mine=!!(me&&u.by&&me===String(u.by).toLowerCase()),n=NBM[key],
   nrep=n?n.ds.reduce(function(s,d){return s+d.repos.length},0):b.d.repos.length,all=u.n||nrep,dt=u.at?new Date(u.at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'',
   claim=base+'/claim/'+encodeURIComponent(lg);sel=null;
@@ -83,8 +85,8 @@ function ucCard(b){var key=b.d.nb,lg=key.slice(1),u=(WORLD.uc||{})[key]||{},base
   card.innerHTML='<button type="button" class="x uc-x" aria-label="Close">&times;</button><span class="uc-tag">'+UCFL+'Unclaimed</span><h2 class="uc-n" id="uc-n">'+e(key)+'</h2>'
     +'<p class="uc-by">'+(u.by?'added by <a href="'+e(base+'/'+u.by+'/')+'">'+e(u.by)+'</a>':'added by Caldera')+(dt?' &middot; '+e(dt):'')+'</p>'
     +(mine?'<p class="uc-p">You added this land. You earn 50 credits when they claim it.</p>':'')
-    +'<p class="uc-p">Built from public GitHub data. Not a Caldera member yet.</p>'
-    +'<dl class="uc-dl"><dt>City</dt><dd>'+all+' public repo'+(all===1?'':'s')+(all>nrep?', '+nrep+' shown':', 1 building each')+'</dd><dt>Battles</dt><dd>Nobody can hit this city before it is claimed.</dd></dl>'
+    +'<p class="uc-p">From public GitHub activity, not a member.</p>'
+    +'<dl class="uc-dl"><dt>City</dt><dd>'+all+' public repo'+(all===1?'':'s')+(all>nrep?', '+nrep+' shown':', 1 building each')+'</dd>'+(u.a?'<dt>Today</dt><dd>'+(ucWork(u.a.d)||'Quiet so far')+'</dd><dt>Last 7 days</dt><dd>'+ucWork(u.a.w)+'</dd>':'')+'<dt>Battles</dt><dd>Nobody can hit this city before it is claimed.</dd></dl>'
     +'<div class="uc-btn"><a class="uc-go" href="'+e(claim)+'">'+UCGH+'Claim this land</a>'+(mine?'<button type="button" class="uc-2" data-uc-copy>Copy the claim link</button>':'')+'</div>'
     +'<p class="uc-s">Is this your GitHub? Sign in with GitHub to prove it. The lights come on.</p><a class="uc-rm" href="'+e(claim+'/remove')+'">Take me off</a>';
   card.hidden=false;var x=card.querySelector('.x');x.onclick=function(){WFOCUS=null;show(null)};
