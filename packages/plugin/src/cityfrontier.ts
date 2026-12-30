@@ -10,7 +10,7 @@
 export const FRONTIER_LAYOUT_JS = String.raw`
 var FS=(D.world&&D.world.fs)||{},FRON=!!(D.world&&D.world.fr),UCW=3;
 var UCL=NBS.filter(function(n){var d=n.ds[0];if(d&&d.uc){n.uc=1;n.by=d.by||null;n.slot=d.slot||0}else if(FS[n.key]){n.fs=1;n.by=FS[n.key].by||null;n.slot=FS[n.key].slot||0}return !!(n.uc||n.fs)}),MEMS=NBS.filter(function(n){return !n.uc&&!n.fs});
-var GAP=5,cols=Math.max(1,Math.ceil(Math.sqrt(Math.max(1,MEMS.length)*1.3))),rows=Math.max(1,Math.ceil(Math.max(1,MEMS.length)/cols)),RING=0,UCELLS=[],UUSED={},UCSP=FRON?6:0;
+var GAP=5,cols=Math.max(1,Math.ceil(Math.sqrt(Math.max(1,MEMS.length)*1.3))),rows=Math.max(1,Math.ceil(Math.max(1,MEMS.length)/cols)),RING=0,UCELLS=[],UUSED={},UCSP=FRON?6+Math.max(0,Math.min(600,+D.world.fn||0)):0;   // fn: lands that come after the first picture (their cells are kept free)
 if(UCL.length||FRON){RING=1;while(RING<12){var cap=0;for(var rk=1;rk<=RING;rk++)cap+=2*(cols+2*rk)+2*(rows+2*rk)-4;if(cap>=UCL.length+UCSP)break;RING++}}
 MEMS.forEach(function(n,ix){n.cx=RING+ix%cols;n.cy=RING+Math.floor(ix/cols)});
 for(var rk2=1;rk2<=RING;rk2++)for(var gy=RING-rk2;gy<=RING+rows-1+rk2;gy++)for(var gx=RING-rk2;gx<=RING+cols-1+rk2;gx++)if(gx===RING-rk2||gx===RING+cols-1+rk2||gy===RING-rk2||gy===RING+rows-1+rk2)UCELLS.push([gx,gy,rk2]);
@@ -33,6 +33,14 @@ function ucInsert(d,meta,mine){if(!D.world||!RING||!d||typeof d.nb!=='string'||!
   d.repos.forEach(function(r){maxC=Math.max(maxC,r.commits||0)});
   if(WORLD){WORLD.uc=WORLD.uc||{};WORLD.uc[n.key]=meta||WORLD.uc[n.key]||{by:d.by||null,at:Date.now(),n:d.repos.length,name:n.key.slice(1)}}
   var t=performance.now();UCARR=UCARR.filter(function(x){return t-x<1000});UCARR.push(t);n.born=UCARR.length>3?0:t;dirty=true;return n.rep}
+// the far lands (cal-product-public-cities-v1 part C): a second file after the first picture, a few at a time, no arrival show
+function ucLate(ls,done){var i=0;(function go(){for(var k=0;k<12&&i<ls.length;k++,i++){try{var b=ls[i]&&ucInsert(ls[i][0],ls[i][1],false);if(b){var n=NBM[ls[i][0].nb];if(n)n.born=0}}catch(e){}}
+  if(i<ls.length)setTimeout(go,30);else{UCARR=[];draw();if(done)done()}})()}
+if(D.world&&D.world.fu&&!document.documentElement.classList.contains('w-embed')&&window.fetch)(function(){var again=0;
+  function get(u){fetch(u,{credentials:'same-origin'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+    if(j&&Array.isArray(j.l))return ucLate(j.l,function(){window.CALDERA_FAR=j.l.length;var f='';try{f=(new URLSearchParams(location.search).get('focus')||'').toLowerCase().replace(/^@/,'')}catch(e){}if(f&&!WFOCUS)NBS.forEach(function(n){if(n.uc&&n.key.toLowerCase()==='@'+f)worldFocus(n.rep)})});
+    var w=j&&j.c&&j.c.world;if(w&&w.fu&&!again++)get(w.fu)}).catch(function(){})}
+  setTimeout(function(){get(D.world.fu)},1500)})();
 window.CALDERA_FRONTIER_CELL=function(key){var n=NBM[key];return n&&n.cx!=null?[n.cx,n.cy]:null};
 window.CALDERA_FRONTIER_FOCUS=function(key){var b=byName[key];if(!b)return false;worldFocus(b);return true};
 window.CALDERA_FRONTIER_ADD=function(d,meta,fly){try{var b=ucInsert(d,meta,true);if(b&&fly!==false)worldFocus(b);return !!b}catch(e){return false}};
