@@ -709,6 +709,10 @@ function bCam(){if(!BREP||!BON||!BREP.follow)return;var R=BREP.R,vn=bNow(),c=bRe
   y+=bCardLift(bNow(),y,z);var sk=bShakeAt(bNow());x+=sk[0];y+=sk[1];   // the strike card: the hit stays clear of it
   if(E){var u=(performance.now()-E.t0)/BCAMEASE;if(reduce||u>=1)BREP.ease=null;else{u=bEase(u);x=bLerp(E.x,x,u);y=bLerp(E.y,y,u);z=bLerp(E.z,z,u)}}   // Follow was just pressed: ease back to where the auto camera is
   if(Math.abs(x-cam.x)>.05||Math.abs(y-cam.y)>.05||Math.abs(z-cam.z)>1e-4){cam.x=x;cam.y=y;cam.z=z;if(typeof WORLD==='undefined'||!WORLD||reduce)dirty=true}}
+/** the replay holds the camera, and where it goes in the next ms (real time): the layers are drawn wide enough for that (citycam.ts) */
+function bAuto(){return !!(BREP&&BON&&BREP.follow&&!reduce)}
+function bAhead(ms){if(!bAuto())return null;var vn=bNow(),sp=BREP.pauseAt!=null?0:BREP.esp||bSp(),A=[];
+  for(var i=0;i<=8;i++){var c=bRepCam(BREP.R,vn+ms*i/8*sp,BREP.home,vw,vh,reduce);if(!c)break;A.push({x:vw/2-c.x*c.z,y:vh*.52-c.y*c.z,z:c.z})}return A}
 /** the clock: the replay ends, the rebuild steps redraw the cache, events between the last frame and this one make their effects */
 function bClock(now){var S=bS();if(!S)return;if(BREP&&now>=S.end){bLbHold(S);return}   // LEADERBOARD.md (Mike 11-21): hold at the end, the results board goes up (citycard.ts); Exit ends the replay
   var q=now<S.hold?-1:Math.floor(Math.min(1,(now-S.hold)/(S.end-S.hold))*6);if(q!==BQ){var first=BQ===-1&&q===-1;BQ=q;if(!first)bRedraw()}}

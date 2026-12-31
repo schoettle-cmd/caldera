@@ -16,9 +16,10 @@ import { AGENTS_JS } from "./cityagents";
 import { LIFE_JS } from "./citylife";
 import { STREET_JS } from "./citystreet";
 import { LEGEND_JS } from "./citylegend";
+import { CITYCAM_JS } from "./citycam";
 import { ARMORY_RULES_JS } from "./cityarmory";
 export { ARMORY_RULES_JS };
-export { HIFI_JS, BATTLE_DRAW_JS, AGENTS_JS, LIFE_JS, LEGEND_JS, STREET_JS };
+export { HIFI_JS, BATTLE_DRAW_JS, AGENTS_JS, LIFE_JS, LEGEND_JS, STREET_JS, CITYCAM_JS };
 export interface CityRepo {
   name: string; project: string; public: boolean; language: string;
   commits: number; weeks: number[]; week: number; today: number;
@@ -503,12 +504,12 @@ function hash(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;r
 function shade(hex,f){var n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;r=Math.round(Math.min(255,r*f));g=Math.round(Math.min(255,g*f));b=Math.round(Math.min(255,b*f));return 'rgb('+r+','+g+','+b+')'}
 var now=Date.now(),DAY=864e5;
 // ---- layout: districts are square blocks packed in rows with 1-tile roads between them
-var blocks=[],tiles={},W=0,H=0,x=1,y=1,rowH=0;
+var blocks=[],tiles={},SIGNPLOT={},W=0,H=0,x=1,y=1,rowH=0;
 function placeDistrict(d,x,y,k,houses){if(d.estate)return placeEstate(d,x,y,k);
   var b={d:d,x:x,y:y,k:k};blocks.push(b);
   var cells=[];for(var j=0;j<k;j++)for(var i=0;i<k;i++)cells.push([x+i,y+j]);
   cells.sort(function(a,c){return (a[0]+a[1])-(c[0]+c[1])});   // biggest towers at the back
-  d.repos.forEach(function(r,i){var c=cells[i];tiles[c[0]+','+c[1]]={t:'b',r:r,d:d}});
+  d.repos.forEach(function(r,i){var c=cells[i];tiles[c[0]+','+c[1]]={t:'b',r:r,d:d};if(SFA.has(r))SIGNPLOT[c[0]*1e4+c[1]]=1});   // SIGNPLOT: the plots whose signs place themselves off screen too
   var hi=d.repos.length,left=houses;
   while(left>0&&hi<cells.length){var c=cells[hi++];var n=Math.min(4,left);left-=n;tiles[c[0]+','+c[1]]={t:'h',n:n,d:d}}
   for(;hi<cells.length;hi++){var c2=cells[hi];tiles[c2[0]+','+c2[1]]={t:'p',d:d}}
@@ -1130,7 +1131,7 @@ function drawGround(){var c=c1;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,L1.wi
   c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=.6;c.beginPath();for(var s0=0;s0<6;s0++){var yy=th*(.25+s0*.12),wv=rnd(s0+.5)*3;c.moveTo(Dd[0],Dd[1]+yy);c.lineTo(C[0],C[1]+yy+wv);c.lineTo(B[0],B[1]+yy)}c.stroke();
   poly(c,[A,B,C,Dd],P.grass);
   var gt=[P.grass,P.grass2,P.grass3||P.grass2];
-  for(var j=0;j<=H;j++)for(var i=0;i<=W;i++){var t=tiles[i+','+j];if(t.t==='L')continue;var q=iso(i,j);if(q.x<v[0]||q.x>v[1]||q.y<v[2]||q.y>v[3])continue;
+  for(var j=0;j<=H;j++)for(var i=0;i<=W;i++){var q=iso(i,j);if(q.x<v[0]||q.x>v[1]||q.y<v[2]||q.y>v[3])continue;var t=tiles[i+','+j];if(t.t==='L')continue;
     if(water(i,j)){var g=c.createLinearGradient(0,q.y-TH/2,0,q.y+TH/2);g.addColorStop(0,P.water[0]);g.addColorStop(1,P.water[1]);poly(c,dia(i,j,1.02),g);   // ripples move to the live layer (waterHi)
       if(det){var d2=dia(i,j,1.02),dry=function(a,b){return a>=0&&b>=0&&a<=W&&b<=H&&!water(a,b)};c.strokeStyle=n?'rgba(170,200,240,.25)':'rgba(255,255,255,.55)';c.lineWidth=1.1;
         if(dry(i,j-1))hline(c,d2[3][0],d2[3][1],d2[0][0],d2[0][1]);if(dry(i-1,j))hline(c,d2[0][0],d2[0][1],d2[1][0],d2[1][1]);if(dry(i+1,j))hline(c,d2[1][0],d2[1][1],d2[2][0],d2[2][1]);if(dry(i,j+1))hline(c,d2[2][0],d2[2][1],d2[3][0],d2[3][1])}continue}
@@ -1214,8 +1215,7 @@ function drawLit(){if(!D.world)return;var ks=Object.keys(LIT);if(!ks.length)retu
       var hs=c.createRadialGradient(p.x,top,0,p.x,top,10);hs.addColorStop(0,'rgba(255,248,225,'+(.9*amb)+')');hs.addColorStop(1,'rgba(255,238,196,0)');c.fillStyle=hs;c.beginPath();c.arc(p.x,top,10,0,7);c.fill()}});
   c.restore()}
 function worldFocus(b){b=(b.d.nb&&byName[b.d.nb])||b;var m=WORLD.m[b.d.nb||b.d.name]||{};if(WFOCUS===b&&m.city){location.href=m.city;return}WFOCUS=b;
-  var c=blockMid(b),z0=cam.z,z1=Math.max(cam.z,Math.min(1.5,vw<600?.75:.9)),x0=cam.x,y0=cam.y,x1=vw/2-c.x*z1,y1=vh/2-c.y*z1+40*z1,t0=performance.now();
-  (function anim(){var f=Math.min(1,(performance.now()-t0)/450),k=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;cam.z=z0+(z1-z0)*k;cam.x=x0+(x1-x0)*k;cam.y=y0+(y1-y0)*k;camDraw();if(f<1)requestAnimationFrame(anim)})();
+  var c=blockMid(b),z1=Math.max(cam.z,Math.min(1.5,vw<600?.75:.9));flyTo(vw/2-c.x*z1,vh/2-c.y*z1+40*z1,z1,450);
   worldCard(b)}
 // ---- new lands: members who joined since this browser last looked at the world get their city built in front of you.
 // The camera flies to each new neighborhood and its buildings rise one by one from a foundation, in scaffolding with a
@@ -1297,10 +1297,7 @@ function drawShimmer(){if(!SHIM)return;var f=(performance.now()-SHIM.t0)/900;if(
   c3.setTransform(1,0,0,1,0,0);c3.globalCompositeOperation='source-over';c3.clearRect(0,0,w,h);c3.drawImage(L2,0,0);c3.globalCompositeOperation='source-atop';
   var x=(f*1.5-.25)*w,g=c3.createLinearGradient(x-w*.07,h*.1,x+w*.07,h*.3);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,250,225,.6)');g.addColorStop(1,'rgba(255,255,255,0)');
   c3.fillStyle=g;c3.fillRect(0,0,w,h);c3.globalCompositeOperation='source-over';cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalCompositeOperation='lighter';cx.globalAlpha=.32*Math.sin(f*Math.PI);cx.drawImage(L3,0,0);cx.restore()}
-var FLYG=0;function flyStop(){FLYG++}   // a replay taking the camera cancels any flight in progress
-function flyTo(x1,y1,z1,ms,done){var z0=cam.z,x0=cam.x,y0=cam.y,t0=performance.now(),g=++FLYG;(function anim(){if(g!==FLYG)return;var f=Math.min(1,(performance.now()-t0)/ms),k=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;
-  cam.z=z0+(z1-z0)*k;cam.x=x0+(x1-x0)*k;cam.y=y0+(y1-y0)*k;camDraw();if(f<1)requestAnimationFrame(anim);else if(done)done()})()}
-var buildBar=null;function buildNote(html){if(!buildBar){buildBar=document.createElement('div');buildBar.className='c-bnote';buildBar.setAttribute('role','status');
+${CITYCAM_JS}var buildBar=null;function buildNote(html){if(!buildBar){buildBar=document.createElement('div');buildBar.className='c-bnote';buildBar.setAttribute('role','status');
   buildBar.style.cssText='position:absolute;left:50%;'+(vw<600?'top:52px;width:calc(100% - 24px);justify-content:space-between;':'bottom:18px;')+'transform:translateX(-50%);z-index:6;display:flex;gap:10px;align-items:center;max-width:calc(100% - 24px);padding:9px 10px 9px 14px;border-radius:12px;background:rgba(10,12,22,.9);border:1px solid #8B6CF6;box-shadow:0 0 22px rgba(139,108,246,.45);color:#fff;font:600 12.5px/1.35 IBM Plex Sans,Arial,sans-serif';
   st.appendChild(buildBar)}buildBar.innerHTML=html;var sk=buildBar.querySelector('button');if(sk)sk.onclick=buildSkip}
 function buildDone(){BTIMERS.forEach(clearTimeout);BTIMERS=[];for(var k in BUILD)BUILD[k].t0=-1e9;BUILDING=false;BUILD={};LEGOST={};DUST=[];draw();if(buildBar){buildBar.remove();buildBar=null}}
@@ -1587,8 +1584,8 @@ function pill(c,x,y,text,bg,fg,font){c.font=font;var tw=c.measureText(text).widt
 var lamps=[],cranes=[],beacons=[];
 // level of detail (BUILD-NOTE 4): 0 below zoom .5 on the World (shapes only), 1 up to 1.1 (sprites from the atlas), 2 walked in (vectors)
 function drawObjects(){SIGNS=[];CLAB=[];var LOD=WORLD&&cam.z<.5;LODN=LOD?0:cam.z<1.1?1:2;atlFrame();var c=c2;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,L2.width,L2.height);c.setTransform(dpr*cam.z,0,0,dpr*cam.z,dpr*cam.x,dpr*cam.y);c.lineJoin='round';hits=[];tagHits=[];lamps=[];cranes=[];beacons=[];STEAM=[];CREWS=[];var tags=[],vv=hView(maxH+60),nObj=0;ucPre(vv);
-  FOREMAN={};for(var sum=0;sum<=W+H;sum++)for(var i=0;i<=W;i++){var j=sum-i;if(j<0||j>H)continue;var t=tiles[i+','+j],p=iso(i,j);
-    if((p.x<vv[0]||p.x>vv[1]||p.y<vv[2]||p.y>vv[3])&&!(t.t==='b'&&SFA.get(t.r)))continue;   // off screen: nothing to draw (signs still place themselves)
+  FOREMAN={};for(var sum=0;sum<=W+H;sum++)for(var i=Math.max(0,sum-H),iN=Math.min(W,sum);i<=iN;i++){var j=sum-i,p=iso(i,j),off=p.x<vv[0]||p.x>vv[1]||p.y<vv[2]||p.y>vv[3];
+    if(off&&!SIGNPLOT[i*1e4+j])continue;var t=tiles[i+','+j];if(off&&!(t.t==='b'&&SFA.get(t.r)))continue;   // off screen: nothing to draw (signs still place themselves); no tile look-up for it
     var gp=gpop(i,j);if(gp<=0&&t.t!=='b')continue;if(gp<1&&t.t!=='b'){c.save();var gk=backOut(gp);c.translate(p.x,p.y);c.scale(gk,gk);c.translate(-p.x,-p.y)}
     var hf=t.t==='h'&&BUILDING?buildF(t,i,j):1;if(hf<.55){if(gp<1&&t.t!=='b')c.restore();continue}if(hf<1){c.save();var hk=backOut(Math.min(1,(hf-.55)/.45));c.translate(p.x,p.y);c.scale(hk,hk);c.translate(-p.x,-p.y)}
     if(t.t==='g'&&!water(i,j)&&rnd(i*17+j*29)<(i===0||j===0?.55:.8)&&!(BON&&typeof bScorched==='function'&&bScorched(p))){   // 11-14: the fall's blast takes the trees too
@@ -1707,7 +1704,7 @@ var lastPT=0;function frame(){T=performance.now();bCam();if(BUILDING&&bActive())
   if(D.world&&ucAnim())dirty=true;   // a frontier land arriving (J7)
   if(D.world&&typeof dyDirty==='function'&&dyDirty())dirty=true;   // today's floors rising (citydyn.ts)
   if(!dirty&&!layerHold(T))dirty=true;
-  if(dirty){var rd0=performance.now();if(sky==='grid'){tronGround();tronObjects()}else{drawGround();groundIntro(c1);var rd1=performance.now();drawObjects();if(window.CALDERA_LAST)CALDERA_LAST.groundMs=+(rd1-rd0).toFixed(1)}dirty=false;layerMark(rd0);if(window.CALDERA_PERF&&CALDERA_PERF.push)CALDERA_PERF.push(performance.now()-rd0)}   // redraw timings for the perf check (off unless a page sets the array)
+  if(dirty)layerDraw(layerAim(T));
   var tn0=performance.now(),dts=lastPT?Math.min(200,tn0-lastPT)/1000:0;lastPT=tn0;if(sky!=='grid'){stepClouds(tn0);stepPrecip(dts)}stepWalks(tn0);
   drawSky();layerPut(L1);hiLive();growUnder();if(typeof battleUnder==='function')battleUnder();var film=typeof DYF!=='undefined'&&DYF;drawTopics();if(!film)drawTraces();drawVehicles();if(!BON){drawWalks();drawLife()}if(!film)drawVis();layerPut(L2);drawShimmer();drawRays();drawLit();drawWeather();if(!film)drawLive();if(!BON)drawFx();growOver();battleOver();cx.setTransform(dpr*cam.z,0,0,dpr*cam.z,dpr*cam.x,dpr*cam.y);if(!BON){drawSteam(cx,performance.now());drawCrews(cx,performance.now())}if(!film)drawAgents(cx,performance.now());   // the time-lapse shows another hour: nothing of this moment (agents, visitors)
   drawHelis(cx,performance.now());if(WORLD)layerPut(L3);
@@ -1717,21 +1714,6 @@ var lastPT=0;function frame(){T=performance.now();bCam();if(BUILDING&&bActive())
 function draw(){dirty=true;UDIRTY=true;if(reduce)frame()}
 // The camera moved and nothing else changed: on the world map the finished layers move and scale with it, and are drawn sharp again when it rests (a full redraw takes 70-370 ms).
 function camDraw(){if(reduce||under||!WORLD){draw();return}UDIRTY=true}
-var LC=null,LCP={x:0,y:0,z:0},LCMV=0,LLATE=false;   // LC: the camera of the finished layers; LLATE: far lands wait for the next redraw
-function layerMark(t0){var t=performance.now();LC={x:cam.x,y:cam.y,z:cam.z,d:dpr,t:t,ms:t-t0};LLATE=false}
-// A slow change of colour or light (the sky of the opening film, the city lights): on the world map it waits for the next redraw, at a pace this device can hold (layerHold).
-function softDraw(){if(typeof WORLD!=='undefined'&&WORLD&&!reduce&&!under&&LC)LLATE=true;else dirty=true}
-function layerMoved(){return !!LC&&(LC.x!==cam.x||LC.y!==cam.y||LC.z!==cam.z)}
-function layerPut(L){if(!layerMoved()){cx.setTransform(1,0,0,1,0,0);cx.drawImage(L,0,0);return}var k=cam.z/LC.z;cx.setTransform(k,0,0,k,dpr*(cam.x-LC.x*k),dpr*(cam.y-LC.y*k));cx.drawImage(L,0,0);cx.setTransform(1,0,0,1,0,0)}
-/** the share of the visible map that the finished layers still cover */
-function layerCover(){var k=cam.z/LC.z,z=cam.z,a=corner(-.5,H+.5)[0]*z+cam.x,b=corner(W+.5,-.5)[0]*z+cam.x,t=(corner(-.5,-.5)[1]-maxH)*z+cam.y,m=(corner(W+.5,H+.5)[1]+22)*z+cam.y;
-  a=Math.max(0,a);b=Math.min(vw,b);t=Math.max(0,t);m=Math.min(vh,m);if(b<=a||m<=t)return 1;var x=cam.x-LC.x*k,y=cam.y-LC.y*k;
-  return Math.max(0,Math.min(b,x+vw*k)-Math.max(a,x))*Math.max(0,Math.min(m,y+vh*k)-Math.max(t,y))/((b-a)*(m-t))}
-/** true = the finished layers stay for this frame; false = draw them again now */
-function layerHold(now){if(!WORLD||!LC||LC.d!==dpr)return !WORLD;
-  if(LCP.x!==cam.x||LCP.y!==cam.y||LCP.z!==cam.z){LCP={x:cam.x,y:cam.y,z:cam.z};LCMV=now}
-  var mv=layerMoved(),age=now-LC.t;if(LLATE&&!mv&&age>Math.max(700,LC.ms*8))return false;if(!mv)return true;if(now-LCMV>Math.max(110,Math.min(400,LC.ms*1.5)))return false;
-  var k=cam.z/LC.z;if((k>1.15||k<.87)&&age>Math.max(900,LC.ms*10))return false;return !((k>1.7||k<.6||layerCover()<.8)&&age>Math.max(160,LC.ms*4))}
 var last=0,FPS_MS=MINI?50:30,ONSCREEN=true;function tick(ts){if(!document.hidden&&ONSCREEN&&!LOST&&ts-last>FPS_MS){last=ts;stepLife(performance.now());var tg=performance.now();cars=cars.filter(function(c){return !c.gone||tg-c.gone<1500});
   if(vis.length){var tn=performance.now();vis=vis.filter(function(v){return tn-v.born<v.life});vis.forEach(function(v){v.t+=v.sp;if(v.t>=1)step(v);var p=carPos(v);(v.trail=v.trail||[]).push([p.x,p.y-1]);if(v.trail.length>26)v.trail.shift()})}frame()}requestAnimationFrame(tick)}
 // ---- interaction
@@ -1923,6 +1905,8 @@ window.addEventListener('message',function(e){var m=e.data;if(m&&m.type==='calde
 if(MINI){setInterval(function(){if(!document.hidden&&ONSCREEN)healthCheck()},5000);
   if(window.IntersectionObserver)new IntersectionObserver(function(es){var on=es[0]&&es[0].isIntersecting;if(on&&!ONSCREEN){ONSCREEN=true;rebuildLayers();fit();setTimeout(healthCheck,300)}else ONSCREEN=on}).observe(cv)}
 window.addEventListener('resize',function(){fit();draw()});
+// the label font can come after the first picture (the hub's page does not wait for it): then the stored picture gets the new letters
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',function(e){if((e.fontfaces||[]).some(function(f){return /Plex Sans/.test(f.family)})){softDraw();UDIRTY=true}});
 // ---- the toolbar on one row (Mike 11-19, Duo landscape: the chips wrapped into tall circles over the map). Buttons that
 // don't fit move, least used first, into a "More" menu at the end of the row; at mid widths Sound, Reset, Pop out and Full
 // screen drop their words first. The CSS rides in the script (published pages only get the script upgraded).
