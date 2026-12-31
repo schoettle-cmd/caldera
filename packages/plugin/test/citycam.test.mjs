@@ -100,3 +100,16 @@ test("a full redraw looks up only the tiles in view and the plots with signs, in
     const r = run(W, H, vv); assert.equal(r.signs, 6); assert.deepEqual(r.B, r.A); assert.equal(r.was, (W + 1) * (H + 1)); assert.equal(r.now, r.B.length, "one look-up for each tile that is drawn");
   }
 });
+
+test("Overview keeps the picture on screen: the canvas size is set only when it changed", () => {
+  const fit = CITY_JS.match(/function fit\(keep\)\{[\s\S]*?FITZ=cam\.z;[^\n]*\}/)[0], click = CITY_JS.match(/getElementById\('t-reset'\)\.onclick=(function\(\)\{.*?\});/)[1];
+  const E = { w: 390.5, h: 600, sets: 0, cw: 0, ch: 0 };   // a real canvas keeps whole pixels and is cleared by each set
+  const cv = { get width() { return E.cw; }, set width(v) { E.cw = Math.floor(v); E.sets++; }, get height() { return E.ch; }, set height(v) { E.ch = Math.floor(v); E.sets++; } };
+  const R = new Function("E", "cv", `var COBT,dpr,vw,vh,WFOCUS=1,W=40,H=40,TW=64,TH=32,maxH=90,DROP=0,DSPAN=0,D={world:1},MINI=false,under=false,cam={},FITZ,dirty=false,UDIRTY=false,window={devicePixelRatio:3},st={getBoundingClientRect:function(){return {width:E.w,height:E.h}}};
+    function iso(i,j){return {x:(i-j)*32,y:(i+j)*16}}function show(){}${fit};return {fit:fit,overview:${click},cam:cam,dirty:function(){var d=dirty;dirty=false;return d}}`)(E, cv);
+  R.fit(); assert.equal(E.sets, 2); const home = { ...R.cam }; R.dirty();
+  R.cam.x += 50; R.cam.z = 1.5; R.overview(); assert.equal(E.sets, 2, "same size: not set, not cleared"); assert.deepEqual({ ...R.cam }, home); assert.ok(R.dirty(), "and drawn again");
+  E.w = 844; R.overview(); assert.equal(E.sets, 4, "a new size is set"); assert.equal(E.cw, 2532);
+  R.fit(); assert.equal(E.sets, 6, "without keep it always clears: a lost canvas comes back");
+  assert.equal(CITY_JS.split("fit(true)").length, 2, "only Overview keeps the picture");
+});
