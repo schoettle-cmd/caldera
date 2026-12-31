@@ -1032,7 +1032,7 @@ function applySky(){var was=sky,k0=palKey;
   if(SKYMODE==='auto'){var ph=phaseNow();P=ph.a===ph.b?PAL[ph.a]:blendPal(PAL[ph.a],PAL[ph.b],ph.f);phase=ph.f<.5?ph.a:ph.b;sky=BASE[phase];palKey=ph.a+ph.b+Math.round(ph.f*40)}
   else if(SKYMODE==='grid'){sky='grid';P=PAL.night;phase='grid';palKey='grid'}
   else{sky=BASE[SKYMODE];P=PAL[SKYMODE];phase=SKYMODE;palKey=SKYMODE}
-  night=sky==='night'||sky==='grid';if(sky!==was&&cars)cars.forEach(function(c){c.trail=[]});if(palKey!==k0){dirty=true;UDIRTY=true}}
+  night=sky==='night'||sky==='grid';if(sky!==was&&cars)cars.forEach(function(c){c.trail=[]});if(palKey!==k0){softDraw();UDIRTY=true}}
 applySky();
 // ---- Tron mode: black glass, neon edges, a glowing grid floor and light cycles
 var NEON={TypeScript:'#3AA8FF',JavaScript:'#FFD23A',Python:'#2BFFC0',HTML:'#FF8A2B',Swift:'#FF3D7F',CSS:'#B07CFF',Shell:'#9BFF4A',Go:'#3DF2FF',Rust:'#FF9F5A',Private:'#CFEFFF'};
@@ -1696,7 +1696,7 @@ var GT={},GL={},GS={},glowAt=0,glowDraw=0;
   function siteGlowOf(t){var gw=glowOf(t.d);if(!(gw>0)||!t.r)return 0;return gw*(siteBook().get(t.r)||0)}
 function stepGlow(tn){var dt=Math.min(1000,tn-(glowAt||tn));glowAt=tn;var moving=false,ks={},k;for(k in GT)ks[k]=1;for(k in GL)ks[k]=1;
   for(k in ks){var g=GL[k]||0,t=GT[k]||0;if(Math.abs(t-g)<.003){if(t)GL[k]=t;else delete GL[k];continue}GL[k]=g+(t-g)*Math.min(1,dt/2200);moving=true}
-  if(moving&&tn-glowDraw>220){glowDraw=tn;dirty=true}}
+  if(moving&&tn-glowDraw>220){glowDraw=tn;softDraw()}}
 function glowOf(d){return d?(GL[d.name]||(d.nb&&GL[d.nb])||0):0}
 var lastPT=0;function frame(){T=performance.now();bCam();if(BUILDING&&bActive())dirty=true;stepGlow(T);if(L1.width!==cv.width||L1.height!==cv.height){L1.width=L2.width=L3.width=L4.width=cv.width;L1.height=L2.height=L3.height=L4.height=cv.height;dirty=true}
   if(under){if(UL.width!==cv.width||UL.height!==cv.height){UL.width=cv.width;UL.height=cv.height;UDIRTY=true}
@@ -1719,6 +1719,8 @@ function draw(){dirty=true;UDIRTY=true;if(reduce)frame()}
 function camDraw(){if(reduce||under||!WORLD){draw();return}UDIRTY=true}
 var LC=null,LCP={x:0,y:0,z:0},LCMV=0,LLATE=false;   // LC: the camera of the finished layers; LLATE: far lands wait for the next redraw
 function layerMark(t0){var t=performance.now();LC={x:cam.x,y:cam.y,z:cam.z,d:dpr,t:t,ms:t-t0};LLATE=false}
+// A slow change of colour or light (the sky of the opening film, the city lights): on the world map it waits for the next redraw, at a pace this device can hold (layerHold).
+function softDraw(){if(typeof WORLD!=='undefined'&&WORLD&&!reduce&&!under&&LC)LLATE=true;else dirty=true}
 function layerMoved(){return !!LC&&(LC.x!==cam.x||LC.y!==cam.y||LC.z!==cam.z)}
 function layerPut(L){if(!layerMoved()){cx.setTransform(1,0,0,1,0,0);cx.drawImage(L,0,0);return}var k=cam.z/LC.z;cx.setTransform(k,0,0,k,dpr*(cam.x-LC.x*k),dpr*(cam.y-LC.y*k));cx.drawImage(L,0,0);cx.setTransform(1,0,0,1,0,0)}
 /** the share of the visible map that the finished layers still cover */
@@ -1728,7 +1730,7 @@ function layerCover(){var k=cam.z/LC.z,z=cam.z,a=corner(-.5,H+.5)[0]*z+cam.x,b=c
 /** true = the finished layers stay for this frame; false = draw them again now */
 function layerHold(now){if(!WORLD||!LC||LC.d!==dpr)return !WORLD;
   if(LCP.x!==cam.x||LCP.y!==cam.y||LCP.z!==cam.z){LCP={x:cam.x,y:cam.y,z:cam.z};LCMV=now}
-  var mv=layerMoved(),age=now-LC.t;if(LLATE&&!mv&&age>Math.max(700,LC.ms*8))return false;if(!mv)return true;if(now-LCMV>110)return false;
+  var mv=layerMoved(),age=now-LC.t;if(LLATE&&!mv&&age>Math.max(700,LC.ms*8))return false;if(!mv)return true;if(now-LCMV>Math.max(110,Math.min(400,LC.ms*1.5)))return false;
   var k=cam.z/LC.z;if((k>1.15||k<.87)&&age>Math.max(900,LC.ms*10))return false;return !((k>1.7||k<.6||layerCover()<.8)&&age>Math.max(160,LC.ms*4))}
 var last=0,FPS_MS=MINI?50:30,ONSCREEN=true;function tick(ts){if(!document.hidden&&ONSCREEN&&!LOST&&ts-last>FPS_MS){last=ts;stepLife(performance.now());var tg=performance.now();cars=cars.filter(function(c){return !c.gone||tg-c.gone<1500});
   if(vis.length){var tn=performance.now();vis=vis.filter(function(v){return tn-v.born<v.life});vis.forEach(function(v){v.t+=v.sp;if(v.t>=1)step(v);var p=carPos(v);(v.trail=v.trail||[]).push([p.x,p.y-1]);if(v.trail.length>26)v.trail.shift()})}frame()}requestAnimationFrame(tick)}
