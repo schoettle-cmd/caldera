@@ -91,8 +91,8 @@ test("signs privacy: switching a named city to anonymous at serve time drops met
 const frame = CITY_JS.slice(CITY_JS.indexOf("function frame(){"), CITY_JS.indexOf("function draw(){"));
 test("signs: drawn after cranes, helicopters, agents and labels (their own layer, composited last)", () => {
   const at = k => { const i = frame.indexOf(k); assert.ok(i >= 0, k); return i; };
-  const signs = at("cx.drawImage(L4,0,0)");
-  for (const k of ["drawLive()", "drawFx()", "drawAgents(cx", "drawHelis(cx", "cx.drawImage(L3,0,0)", "cx.drawImage(L2,0,0)"]) assert.ok(at(k) < signs, k + " comes before the signs");
+  const signs = at("layerPut(L4)");
+  for (const k of ["drawLive()", "drawFx()", "drawAgents(cx", "drawHelis(cx", "layerPut(L3)", "layerPut(L2)"]) assert.ok(at(k) < signs, k + " comes before the signs");
   assert.ok(/cranes\.forEach/.test(CITY_JS.slice(CITY_JS.indexOf("function drawLive("), CITY_JS.indexOf("function drawLive(") + 4000)), "cranes are drawn in drawLive");
   assert.ok(CITY_JS.includes("function drawSigns(){var c=c4,"), "signs paint onto L4, not the buildings layer");
   assert.ok(!/\.c-heli\{[^}]*top:70px/.test(CITY_JS) && !CITY_JS.includes("left:50%;top:70px"), "the viewing pill no longer sits over the top sign");

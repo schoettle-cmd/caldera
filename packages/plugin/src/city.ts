@@ -1215,7 +1215,7 @@ function drawLit(){if(!D.world)return;var ks=Object.keys(LIT);if(!ks.length)retu
   c.restore()}
 function worldFocus(b){b=(b.d.nb&&byName[b.d.nb])||b;var m=WORLD.m[b.d.nb||b.d.name]||{};if(WFOCUS===b&&m.city){location.href=m.city;return}WFOCUS=b;
   var c=blockMid(b),z0=cam.z,z1=Math.max(cam.z,Math.min(1.5,vw<600?.75:.9)),x0=cam.x,y0=cam.y,x1=vw/2-c.x*z1,y1=vh/2-c.y*z1+40*z1,t0=performance.now();
-  (function anim(){var f=Math.min(1,(performance.now()-t0)/450),k=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;cam.z=z0+(z1-z0)*k;cam.x=x0+(x1-x0)*k;cam.y=y0+(y1-y0)*k;draw();if(f<1)requestAnimationFrame(anim)})();
+  (function anim(){var f=Math.min(1,(performance.now()-t0)/450),k=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;cam.z=z0+(z1-z0)*k;cam.x=x0+(x1-x0)*k;cam.y=y0+(y1-y0)*k;camDraw();if(f<1)requestAnimationFrame(anim)})();
   worldCard(b)}
 // ---- new lands: members who joined since this browser last looked at the world get their city built in front of you.
 // The camera flies to each new neighborhood and its buildings rise one by one from a foundation, in scaffolding with a
@@ -1299,7 +1299,7 @@ function drawShimmer(){if(!SHIM)return;var f=(performance.now()-SHIM.t0)/900;if(
   c3.fillStyle=g;c3.fillRect(0,0,w,h);c3.globalCompositeOperation='source-over';cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalCompositeOperation='lighter';cx.globalAlpha=.32*Math.sin(f*Math.PI);cx.drawImage(L3,0,0);cx.restore()}
 var FLYG=0;function flyStop(){FLYG++}   // a replay taking the camera cancels any flight in progress
 function flyTo(x1,y1,z1,ms,done){var z0=cam.z,x0=cam.x,y0=cam.y,t0=performance.now(),g=++FLYG;(function anim(){if(g!==FLYG)return;var f=Math.min(1,(performance.now()-t0)/ms),k=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;
-  cam.z=z0+(z1-z0)*k;cam.x=x0+(x1-x0)*k;cam.y=y0+(y1-y0)*k;draw();if(f<1)requestAnimationFrame(anim);else if(done)done()})()}
+  cam.z=z0+(z1-z0)*k;cam.x=x0+(x1-x0)*k;cam.y=y0+(y1-y0)*k;camDraw();if(f<1)requestAnimationFrame(anim);else if(done)done()})()}
 var buildBar=null;function buildNote(html){if(!buildBar){buildBar=document.createElement('div');buildBar.className='c-bnote';buildBar.setAttribute('role','status');
   buildBar.style.cssText='position:absolute;left:50%;'+(vw<600?'top:52px;width:calc(100% - 24px);justify-content:space-between;':'bottom:18px;')+'transform:translateX(-50%);z-index:6;display:flex;gap:10px;align-items:center;max-width:calc(100% - 24px);padding:9px 10px 9px 14px;border-radius:12px;background:rgba(10,12,22,.9);border:1px solid #8B6CF6;box-shadow:0 0 22px rgba(139,108,246,.45);color:#fff;font:600 12.5px/1.35 IBM Plex Sans,Arial,sans-serif';
   st.appendChild(buildBar)}buildBar.innerHTML=html;var sk=buildBar.querySelector('button');if(sk)sk.onclick=buildSkip}
@@ -1706,14 +1706,30 @@ var lastPT=0;function frame(){T=performance.now();bCam();if(BUILDING&&bActive())
     cx.setTransform(dpr*cam.z,0,0,dpr*cam.z,dpr*cam.x,dpr*cam.y);drawUnderLive(cx,performance.now());return}
   if(D.world&&ucAnim())dirty=true;   // a frontier land arriving (J7)
   if(D.world&&typeof dyDirty==='function'&&dyDirty())dirty=true;   // today's floors rising (citydyn.ts)
-  if(dirty){var rd0=performance.now();if(sky==='grid'){tronGround();tronObjects()}else{drawGround();groundIntro(c1);var rd1=performance.now();drawObjects();if(window.CALDERA_LAST)CALDERA_LAST.groundMs=+(rd1-rd0).toFixed(1)}dirty=false;if(window.CALDERA_PERF&&CALDERA_PERF.push)CALDERA_PERF.push(performance.now()-rd0)}   // redraw timings for the perf check (off unless a page sets the array)
+  if(!dirty&&!layerHold(T))dirty=true;
+  if(dirty){var rd0=performance.now();if(sky==='grid'){tronGround();tronObjects()}else{drawGround();groundIntro(c1);var rd1=performance.now();drawObjects();if(window.CALDERA_LAST)CALDERA_LAST.groundMs=+(rd1-rd0).toFixed(1)}dirty=false;layerMark(rd0);if(window.CALDERA_PERF&&CALDERA_PERF.push)CALDERA_PERF.push(performance.now()-rd0)}   // redraw timings for the perf check (off unless a page sets the array)
   var tn0=performance.now(),dts=lastPT?Math.min(200,tn0-lastPT)/1000:0;lastPT=tn0;if(sky!=='grid'){stepClouds(tn0);stepPrecip(dts)}stepWalks(tn0);
-  drawSky();cx.setTransform(1,0,0,1,0,0);cx.drawImage(L1,0,0);hiLive();growUnder();if(typeof battleUnder==='function')battleUnder();var film=typeof DYF!=='undefined'&&DYF;drawTopics();if(!film)drawTraces();drawVehicles();if(!BON){drawWalks();drawLife()}if(!film)drawVis();cx.setTransform(1,0,0,1,0,0);cx.drawImage(L2,0,0);drawShimmer();drawRays();drawLit();drawWeather();if(!film)drawLive();if(!BON)drawFx();growOver();battleOver();cx.setTransform(dpr*cam.z,0,0,dpr*cam.z,dpr*cam.x,dpr*cam.y);if(!BON){drawSteam(cx,performance.now());drawCrews(cx,performance.now())}if(!film)drawAgents(cx,performance.now());   // the time-lapse shows another hour: nothing of this moment (agents, visitors)
-  drawHelis(cx,performance.now());if(WORLD){cx.setTransform(1,0,0,1,0,0);cx.drawImage(L3,0,0)}
+  drawSky();layerPut(L1);hiLive();growUnder();if(typeof battleUnder==='function')battleUnder();var film=typeof DYF!=='undefined'&&DYF;drawTopics();if(!film)drawTraces();drawVehicles();if(!BON){drawWalks();drawLife()}if(!film)drawVis();layerPut(L2);drawShimmer();drawRays();drawLit();drawWeather();if(!film)drawLive();if(!BON)drawFx();growOver();battleOver();cx.setTransform(dpr*cam.z,0,0,dpr*cam.z,dpr*cam.x,dpr*cam.y);if(!BON){drawSteam(cx,performance.now());drawCrews(cx,performance.now())}if(!film)drawAgents(cx,performance.now());   // the time-lapse shows another hour: nothing of this moment (agents, visitors)
+  drawHelis(cx,performance.now());if(WORLD)layerPut(L3);
   cx.setTransform(dpr,0,0,dpr,0,0);var v=cx.createRadialGradient(vw/2,vh/2,Math.min(vw,vh)*.35,vw/2,vh/2,Math.max(vw,vh)*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,'+(sky==='day'?.12:sky==='grid'?.5:.3)+')');cx.fillStyle=v;cx.fillRect(0,0,vw,vh);
-  cx.setTransform(1,0,0,1,0,0);cx.drawImage(L4,0,0);
+  layerPut(L4);
   if(!SENT_READY&&!LOST){SENT_READY=true;postState('ready')}}   // storefront signs over everything: cranes, helicopters, agents, labels
 function draw(){dirty=true;UDIRTY=true;if(reduce)frame()}
+// The camera moved and nothing else changed: on the world map the finished layers move and scale with it, and are drawn sharp again when it rests (a full redraw takes 70-370 ms).
+function camDraw(){if(reduce||under||!WORLD){draw();return}UDIRTY=true}
+var LC=null,LCP={x:0,y:0,z:0},LCMV=0,LLATE=false;   // LC: the camera of the finished layers; LLATE: far lands wait for the next redraw
+function layerMark(t0){var t=performance.now();LC={x:cam.x,y:cam.y,z:cam.z,d:dpr,t:t,ms:t-t0};LLATE=false}
+function layerMoved(){return !!LC&&(LC.x!==cam.x||LC.y!==cam.y||LC.z!==cam.z)}
+function layerPut(L){if(!layerMoved()){cx.setTransform(1,0,0,1,0,0);cx.drawImage(L,0,0);return}var k=cam.z/LC.z;cx.setTransform(k,0,0,k,dpr*(cam.x-LC.x*k),dpr*(cam.y-LC.y*k));cx.drawImage(L,0,0);cx.setTransform(1,0,0,1,0,0)}
+/** the share of the visible map that the finished layers still cover */
+function layerCover(){var k=cam.z/LC.z,z=cam.z,a=corner(-.5,H+.5)[0]*z+cam.x,b=corner(W+.5,-.5)[0]*z+cam.x,t=(corner(-.5,-.5)[1]-maxH)*z+cam.y,m=(corner(W+.5,H+.5)[1]+22)*z+cam.y;
+  a=Math.max(0,a);b=Math.min(vw,b);t=Math.max(0,t);m=Math.min(vh,m);if(b<=a||m<=t)return 1;var x=cam.x-LC.x*k,y=cam.y-LC.y*k;
+  return Math.max(0,Math.min(b,x+vw*k)-Math.max(a,x))*Math.max(0,Math.min(m,y+vh*k)-Math.max(t,y))/((b-a)*(m-t))}
+/** true = the finished layers stay for this frame; false = draw them again now */
+function layerHold(now){if(!WORLD||!LC||LC.d!==dpr)return !WORLD;
+  if(LCP.x!==cam.x||LCP.y!==cam.y||LCP.z!==cam.z){LCP={x:cam.x,y:cam.y,z:cam.z};LCMV=now}
+  var mv=layerMoved(),age=now-LC.t;if(LLATE&&!mv&&age>Math.max(700,LC.ms*8))return false;if(!mv)return true;if(now-LCMV>110)return false;
+  var k=cam.z/LC.z;if((k>1.15||k<.87)&&age>Math.max(900,LC.ms*10))return false;return !((k>1.7||k<.6||layerCover()<.8)&&age>Math.max(160,LC.ms*4))}
 var last=0,FPS_MS=MINI?50:30,ONSCREEN=true;function tick(ts){if(!document.hidden&&ONSCREEN&&!LOST&&ts-last>FPS_MS){last=ts;stepLife(performance.now());var tg=performance.now();cars=cars.filter(function(c){return !c.gone||tg-c.gone<1500});
   if(vis.length){var tn=performance.now();vis=vis.filter(function(v){return tn-v.born<v.life});vis.forEach(function(v){v.t+=v.sp;if(v.t>=1)step(v);var p=carPos(v);(v.trail=v.trail||[]).push([p.x,p.y-1]);if(v.trail.length>26)v.trail.shift()})}frame()}requestAnimationFrame(tick)}
 // ---- interaction
@@ -1739,7 +1755,7 @@ function show(h){if(h&&h.note!=null)return noteCard(h.note);if(under&&!h){usel=n
    +(D.world&&d.nb&&r.public&&!r.locked?giftHtml(d.nb,r.name):'');
   card.hidden=false;card.querySelector('.x').onclick=function(){show(null)};giftWire(function(){show(h)});draw()}
 function at(px,py){if(under){var wx0=(px-cam.x)/cam.z,wy0=(py-cam.y)/cam.z,best=null,bd=1e9;UP.forEach(function(p,ix){var d=Math.hypot(p.x-wx0,p.y-wy0);if(d<Math.max(p.r+3,7/cam.z)&&d<bd){bd=d;best=ix}});return best==null?null:{note:best}}
-  for(var si=SHITS.length-1;si>=0;si--){var sh=SHITS[si];if(px>=sh.x0&&px<=sh.x1&&py>=sh.y0&&py<=sh.y1)return sh}   // markers sit on top of everything and their 44 px squares never overlap (screen pixels)
+  var lk=layerMoved()?cam.z/LC.z:1,lx=layerMoved()?(px-cam.x)/lk+LC.x:px,ly=layerMoved()?(py-cam.y)/lk+LC.y:py;for(var si=SHITS.length-1;si>=0;si--){var sh=SHITS[si];if(lx>=sh.x0&&lx<=sh.x1&&ly>=sh.y0&&ly<=sh.y1)return sh}   // markers sit on top of everything and their 44 px squares never overlap (screen pixels)
   if(LBL()){var tx=(px-cam.x)/cam.z,ty=(py-cam.y)/cam.z;for(var ti=tagHits.length-1;ti>=0;ti--){var th=tagHits[ti];if(tx>=th.x0&&tx<=th.x1&&ty>=th.y0&&ty<=th.y1)return th.shop?{shop:1}:th.block?{block:th.block,armory:th.armory}:{url:th.url}}}
   for(var aid in AG){var g=AG[aid];if(!g.gone&&g.sx!=null&&Math.hypot(px-g.sx,py-g.sy)<Math.max(12,14*cam.z))return {agent:aid}}var wx=(px-cam.x)/cam.z,wy=(py-cam.y)/cam.z;for(var i=hits.length-1;i>=0;i--){var h=hits[i];if(wx>=h.x0&&wx<=h.x1&&wy>=h.y0&&wy<=h.y1)return h}return null}
 var ptr={},moved=false,pinch=0,multi=false;
@@ -1747,7 +1763,7 @@ cv.addEventListener('pointerdown',function(ev){if(BON)flyStop();cv.setPointerCap
 cv.addEventListener('pointermove',function(ev){var p=ptr[ev.pointerId];if(!p)return;var ks=Object.keys(ptr);
   if(ks.length===2){var o=ptr[ks[0]===String(ev.pointerId)?ks[1]:ks[0]];var dist=Math.hypot(ev.clientX-o.x,ev.clientY-o.y);if(pinch){var r=st.getBoundingClientRect();zoom(dist/pinch,(ev.clientX+o.x)/2-r.left,(ev.clientY+o.y)/2-r.top)}pinch=dist;moved=true}
   else{var dx=ev.clientX-p.x,dy=ev.clientY-p.y;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;cam.x+=dx;cam.y+=dy;if(BON){bClampPan();if(moved)bUserCam()}}   // the Battle view: the map stays on screen; a drag takes the camera from a replay (Follow gives it back)
-  p.x=ev.clientX;p.y=ev.clientY;draw()});
+  p.x=ev.clientX;p.y=ev.clientY;camDraw()});
 function up(ev){var was=ptr[ev.pointerId];delete ptr[ev.pointerId];cv.classList.remove('drag');pinch=0;
   // a tap during a battle replay never skips (Mike 11-20: Next or the right arrow skips, never a stray tap). With a power-up armed
   // in the hub's tray it drops one (DESIGN.md 10: under 180 ms and 8 px; a drag still pans): the hub's CALDERA_BATTLE_TAP decides
@@ -1796,7 +1812,7 @@ cv.addEventListener('pointerleave',function(){if(SHOVER){SHOVER=null;cv.title=''
 if(D.world){try{var FQ=(new URLSearchParams(location.search).get('focus')||'').toLowerCase().replace(/^@/,'');if(FQ&&byName['@'+FQ])setTimeout(function(){worldFocus(byName['@'+FQ])},700)}catch(err){}}
 function rayWhy(k){var out=[];((WORLD&&WORLD.links)||[]).forEach(function(l){if(l[0]!==k&&l[1]!==k)return;var o=l[0]===k?l[1]:l[0];out.push(o+(l[2]===2&&l[3]?': both work on '+l[3]:l[2]===3&&l[3]?': '+l[3]:l[2]===4?': similar stack'+(l[3]?' ('+l[3]+')':''):l[2]===1?': welcome link':': friends'))});return out.length?k+' is connected to '+out.slice(0,8).join(', ')+(out.length>8?' and '+(out.length-8)+' more':''):''}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-function zoom(f,ox,oy){var lim=BON?bCamLim():null,z=lim?bClampZoom(cam.z*f,lim.min,lim.max):Math.min(3,Math.max(D.world?.08:.25,cam.z*f));f=z/cam.z;cam.x=ox-(ox-cam.x)*f;cam.y=oy-(oy-cam.y)*f;cam.z=z;if(BON){bClampPan();bUserCam()}draw()}   // the Battle view: never farther out than the whole battlefield, never closer than 3x
+function zoom(f,ox,oy){var lim=BON?bCamLim():null,z=lim?bClampZoom(cam.z*f,lim.min,lim.max):Math.min(3,Math.max(D.world?.08:.25,cam.z*f));f=z/cam.z;cam.x=ox-(ox-cam.x)*f;cam.y=oy-(oy-cam.y)*f;cam.z=z;if(BON){bClampPan();bUserCam()}camDraw()}   // the Battle view: never farther out than the whole battlefield, never closer than 3x
 cv.addEventListener('wheel',function(ev){ev.preventDefault();if(BON)flyStop();var r=st.getBoundingClientRect(),dy=ev.deltaMode===1?ev.deltaY*16:ev.deltaMode===2?ev.deltaY*100:ev.deltaY;zoom(Math.exp(-dy*(ev.ctrlKey?0.01:0.0015)),ev.clientX-r.left,ev.clientY-r.top)},{passive:false});   // a mouse wheel, or a trackpad pinch (the browser sends it as a ctrl+wheel with small steps)
 var bl=document.getElementById('t-labels'),bs=document.getElementById('t-sky');
 var bto=document.getElementById('t-orph');if(WORLD&&!FLEETN){if(bto)bto.remove();var ofr=document.getElementById('of-row');if(ofr)ofr.remove()}else if(WORLD){if(bto)bto.onclick=function(){fleetSet(!FLEET)};if(FLEET)setTimeout(function(){fleetSet(true)},0)}

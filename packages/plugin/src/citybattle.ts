@@ -708,7 +708,7 @@ function bCam(){if(!BREP||!BON||!BREP.follow)return;var R=BREP.R,vn=bNow(),c=bRe
   if(!cut&&rd>0){var a=1-Math.exp(-Math.min(50,rd)/BTAU);c={x:bLerp(C.x,c.x,a),y:bLerp(C.y,c.y,a),z:Math.exp(bLerp(Math.log(C.z),Math.log(c.z),a))}}else if(!cut)c={x:C.x,y:C.y,z:C.z};BREP.cs={x:c.x,y:c.y,z:c.z,t:vn,r:rt,w:vw,h:vh,sp:BREP.sp};var x=vw/2-c.x*c.z,y=vh*.52-c.y*c.z,z=c.z,E=BREP.ease;
   y+=bCardLift(bNow(),y,z);var sk=bShakeAt(bNow());x+=sk[0];y+=sk[1];   // the strike card: the hit stays clear of it
   if(E){var u=(performance.now()-E.t0)/BCAMEASE;if(reduce||u>=1)BREP.ease=null;else{u=bEase(u);x=bLerp(E.x,x,u);y=bLerp(E.y,y,u);z=bLerp(E.z,z,u)}}   // Follow was just pressed: ease back to where the auto camera is
-  if(Math.abs(x-cam.x)>.05||Math.abs(y-cam.y)>.05||Math.abs(z-cam.z)>1e-4){cam.x=x;cam.y=y;cam.z=z;dirty=true}}
+  if(Math.abs(x-cam.x)>.05||Math.abs(y-cam.y)>.05||Math.abs(z-cam.z)>1e-4){cam.x=x;cam.y=y;cam.z=z;if(typeof WORLD==='undefined'||!WORLD||reduce)dirty=true}}
 /** the clock: the replay ends, the rebuild steps redraw the cache, events between the last frame and this one make their effects */
 function bClock(now){var S=bS();if(!S)return;if(BREP&&now>=S.end){bLbHold(S);return}   // LEADERBOARD.md (Mike 11-21): hold at the end, the results board goes up (citycard.ts); Exit ends the replay
   var q=now<S.hold?-1:Math.floor(Math.min(1,(now-S.hold)/(S.end-S.hold))*6);if(q!==BQ){var first=BQ===-1&&q===-1;BQ=q;if(!first)bRedraw()}}

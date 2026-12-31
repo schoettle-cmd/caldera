@@ -53,8 +53,8 @@ test("life: the sprites are the design's grids (4x8 people, 12x6 car, 14x7 van, 
   assert.equal(L.VEH.scooter.length, 4); L.VEH.scooter.forEach(r => assert.equal(r.length, 6));
   assert.equal(L.VEH.bus.length, 8); L.VEH.bus.forEach(r => assert.equal(r.length, 20));
   assert.ok(CITY_JS.includes("function lifeTargets") && CITY_JS.includes("drawLife()") && CITY_JS.includes("drawVehicles()"));
-  assert.ok(CITY_JS.indexOf("drawLife()") < CITY_JS.indexOf("cx.drawImage(L2,0,0);drawShimmer"), "people walk under the buildings in front of them");
-  assert.ok(CITY_JS.indexOf("drawSteam(cx") > CITY_JS.indexOf("cx.drawImage(L2,0,0);drawShimmer") && CITY_JS.indexOf("drawSteam(cx") < CITY_JS.indexOf("drawAgents(cx"), "steam rises over the buildings, under the drones");
+  assert.ok(CITY_JS.indexOf("drawLife()") < CITY_JS.indexOf("layerPut(L2);drawShimmer"), "people walk under the buildings in front of them");
+  assert.ok(CITY_JS.indexOf("drawSteam(cx") > CITY_JS.indexOf("layerPut(L2);drawShimmer") && CITY_JS.indexOf("drawSteam(cx") < CITY_JS.indexOf("drawAgents(cx"), "steam rises over the buildings, under the drones");
   assert.ok(!CITY_JS.includes("function reconcile("), "the per-visitor cars are gone: people are walkers, views are cars");
   assert.ok(CITY_JS.includes("STEAM.push({") && CITY_JS.includes("CREWS.push({"), "the objects layer lists the steaming roofs and the crews");
   assert.ok(CITY_JS.includes("fit();lifeRetarget();lifeCars();legendInit();"), "the population, the traffic and the legend start once every module exists");

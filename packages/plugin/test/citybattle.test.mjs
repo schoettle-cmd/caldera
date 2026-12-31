@@ -220,7 +220,7 @@ test("viewer camera: zoom never goes past fit-all or beyond 3x, the map can't be
   // the renderer applies them to every wheel, pinch and drag in the Battle view
   assert.ok(CITY_JS.includes("var lim=BON?bCamLim():null,z=lim?bClampZoom(cam.z*f,lim.min,lim.max):"), "zoom() uses the clamp in the Battle view");
   assert.ok(CITY_JS.includes("if(BON){bClampPan();if(moved)bUserCam()}"), "a drag is clamped and takes the camera");
-  assert.ok(CITY_JS.includes("if(BON){bClampPan();bUserCam()}draw()}"), "a zoom (wheel or pinch) is clamped and takes the camera");
+  assert.ok(CITY_JS.includes("if(BON){bClampPan();bUserCam()}camDraw()}"), "a zoom (wheel or pinch) is clamped and takes the camera");
   assert.ok(CITY_JS.includes("ev.ctrlKey?0.01:0.0015"), "a trackpad pinch (ctrl+wheel) zooms at a usable rate"); assert.ok(/addEventListener\('pointerdown',function\(ev\)\{if\(BON\)flyStop\(\)/.test(CITY_JS), "touching the map stops a camera flight");
 });
 

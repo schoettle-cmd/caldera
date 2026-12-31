@@ -32,9 +32,10 @@ function ucInsert(d,meta,mine){if(!D.world||!RING||!d||typeof d.nb!=='string'||!
   nbStreet(n);NBS.push(n);NBM[n.key]=n;byName[n.key]=n.rep;n.blocks.forEach(function(b){byName[b.d.name]=b});D.districts.push(d);
   d.repos.forEach(function(r){maxC=Math.max(maxC,r.commits||0)});
   if(WORLD){WORLD.uc=WORLD.uc||{};WORLD.uc[n.key]=meta||WORLD.uc[n.key]||{by:d.by||null,at:Date.now(),n:d.repos.length,name:n.key.slice(1)}}
-  var t=performance.now();UCARR=UCARR.filter(function(x){return t-x<1000});UCARR.push(t);n.born=UCARR.length>3?0:t;dirty=true;return n.rep}
+  var t=performance.now();UCARR=UCARR.filter(function(x){return t-x<1000});UCARR.push(t);n.born=UCARR.length>3?0:t;if(UCLATE)LLATE=true;else dirty=true;return n.rep}
 // the far lands (cal-product-public-cities-v1 part C): a second file after the first picture, a few at a time, no arrival show
-function ucLate(ls,done){var i=0;(function go(){for(var k=0;k<12&&i<ls.length;k++,i++){try{var b=ls[i]&&ucInsert(ls[i][0],ls[i][1],false);if(b){var n=NBM[ls[i][0].nb];if(n)n.born=0}}catch(e){}}
+var UCLATE=false;
+function ucLate(ls,done){var i=0;(function go(){UCLATE=true;for(var k=0;k<12&&i<ls.length;k++,i++){try{var b=ls[i]&&ucInsert(ls[i][0],ls[i][1],false);if(b){var n=NBM[ls[i][0].nb];if(n)n.born=0}}catch(e){}}UCLATE=false;
   if(i<ls.length)setTimeout(go,30);else{UCARR=[];draw();if(done)done()}})()}
 if(D.world&&D.world.fu&&!document.documentElement.classList.contains('w-embed')&&window.fetch)(function(){var again=0;
   function get(u){fetch(u,{credentials:'same-origin'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){

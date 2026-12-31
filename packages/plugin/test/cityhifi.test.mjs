@@ -61,7 +61,7 @@ test("hifi: wired into the renderer (DPR canvas, LOD, live layer, no crosswalk f
   assert.ok(CITY_JS.includes(HIFI_JS), "the drawing set is inside CITY_JS");
   assert.ok(CITY_JS.includes("dpr=Math.min(window.devicePixelRatio||1,MINI?1.5:3)"));
   assert.ok(CITY_JS.includes("LODN=LOD?0:cam.z<1.1?1:2;atlFrame()"));
-  assert.ok(/cx\.drawImage\(L1,0,0\);hiLive\(\)/.test(CITY_JS), "ripples and lamp pools on the live layer");
+  assert.ok(/layerPut\(L1\);hiLive\(\)/.test(CITY_JS), "ripples and lamp pools on the live layer");
   assert.ok(!CITY_JS.includes("c.transform(1,.5,-1,.5,0,0);c.fillRect"), "crosswalks are paths");
   assert.ok(CITY_JS.includes("craneHi(c,k)") && CITY_JS.includes("smokeHi(") && CITY_JS.includes("rubbleHi(") && CITY_JS.includes("tarpHi("));
   for (const k of ["grass3", "glass:", "curb:", "joint:", "ao:"]) assert.ok(CITY_JS.includes(k), `palette token ${k}`);
