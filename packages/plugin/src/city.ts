@@ -1695,12 +1695,14 @@ function stepGlow(tn){var dt=Math.min(1000,tn-(glowAt||tn));glowAt=tn;var moving
   for(k in ks){var g=GL[k]||0,t=GT[k]||0;if(Math.abs(t-g)<.003){if(t)GL[k]=t;else delete GL[k];continue}GL[k]=g+(t-g)*Math.min(1,dt/2200);moving=true}
   if(moving&&tn-glowDraw>220){glowDraw=tn;softDraw()}}
 function glowOf(d){return d?(GL[d.name]||(d.nb&&GL[d.nb])||0):0}
+// One time, after the first whole picture of the map: a page that shows a still picture while the map loads changes to the live map now.
+var FIRSTF=false;function firstFrame(){if(FIRSTF||LOST)return;FIRSTF=true;try{document.dispatchEvent(new CustomEvent('caldera:firstframe',{detail:{z:cam.z}}))}catch(err){}}
 var lastPT=0;function frame(){T=performance.now();bCam();if(BUILDING&&bActive())dirty=true;stepGlow(T);if(L1.width!==cv.width||L1.height!==cv.height){L1.width=L2.width=L3.width=L4.width=cv.width;L1.height=L2.height=L3.height=L4.height=cv.height;dirty=true}
   if(under){if(UL.width!==cv.width||UL.height!==cv.height){UL.width=cv.width;UL.height=cv.height;UDIRTY=true}
     if(dirty){if(sky==='grid'){tronGround();tronObjects()}else{drawGround();drawObjects()}dirty=false;UDIRTY=true}if(UDIRTY){drawUnder();UDIRTY=false}
     cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#03020A';cx.fillRect(0,0,cv.width,cv.height);
     cx.globalAlpha=.32;cx.drawImage(L1,0,0);cx.globalAlpha=.22;cx.drawImage(L2,0,0);cx.globalAlpha=1;cx.drawImage(UL,0,0);
-    cx.setTransform(dpr*cam.z,0,0,dpr*cam.z,dpr*cam.x,dpr*cam.y);drawUnderLive(cx,performance.now());return}
+    cx.setTransform(dpr*cam.z,0,0,dpr*cam.z,dpr*cam.x,dpr*cam.y);drawUnderLive(cx,performance.now());firstFrame();return}
   if(D.world&&ucAnim())dirty=true;   // a frontier land arriving (J7)
   if(D.world&&typeof dyDirty==='function'&&dyDirty())dirty=true;   // today's floors rising (citydyn.ts)
   if(!dirty&&!layerHold(T))dirty=true;
@@ -1710,6 +1712,7 @@ var lastPT=0;function frame(){T=performance.now();bCam();if(BUILDING&&bActive())
   drawHelis(cx,performance.now());if(WORLD)layerPut(L3);
   cx.setTransform(dpr,0,0,dpr,0,0);var v=cx.createRadialGradient(vw/2,vh/2,Math.min(vw,vh)*.35,vw/2,vh/2,Math.max(vw,vh)*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,'+(sky==='day'?.12:sky==='grid'?.5:.3)+')');cx.fillStyle=v;cx.fillRect(0,0,vw,vh);
   layerPut(L4);
+  firstFrame();
   if(!SENT_READY&&!LOST){SENT_READY=true;postState('ready')}}   // storefront signs over everything: cranes, helicopters, agents, labels
 function draw(){dirty=true;UDIRTY=true;if(reduce)frame()}
 // The camera moved and nothing else changed: on the world map the finished layers move and scale with it, and are drawn sharp again when it rests (a full redraw takes 70-370 ms).
